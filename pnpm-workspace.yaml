@@ -1,0 +1,25 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Versões compartilhadas entre pacotes ficam em um único lugar.
+catalog:
+  '@types/node': 24.19.4
+  '@vitest/coverage-v8': 5.1.2
+  typescript: 6.0.3
+  vite: 8.4.0
+  vitest: 5.1.2
+  zod: 4.6.7
+
+saveExact: true
+engineStrict: true
+
+# Proteção de supply chain: não resolve versões publicadas há menos de 3 dias.
+minimumReleaseAge: 4320
+
+# O Next.js documenta suporte ao ESLint 10 a partir do eslint-config-next 16.4,
+# mas eslint-plugin-import, eslint-plugin-react e eslint-plugin-jsx-a11y ainda
+# não o declaram em peerDependencies. O ESLint 9 está fora de suporte.
+peerDependencyRules:
+  allowedVersions:
+    eslint: '10'

@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+.next/
+coverage/
+playwright-report/
+test-results/
+.vitest/
+next-env.d.ts
+
+# Skills de terceiros, mantidas idênticas à origem
+.claude/skills/
+
+# Gerado e mantido pelo `next dev`
+apps/web/AGENTS.md

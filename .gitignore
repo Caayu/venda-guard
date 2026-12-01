@@ -1,0 +1,30 @@
+# Dependências
+node_modules/
+
+# Builds e caches
+.next/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Relatórios de teste e cobertura
+coverage/
+playwright-report/
+test-results/
+.vitest/
+.lighthouseci/
+
+# Ambiente e secrets: somente .env.example é versionado
+.env
+.env.*
+!.env.example
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Configuração local de agentes e editores
+.claude/settings.local.json
+.vscode/
+.idea/
