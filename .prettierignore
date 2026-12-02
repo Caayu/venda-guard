@@ -11,3 +11,6 @@ next-env.d.ts
 
 # Gerado e mantido pelo `next dev`
 apps/web/AGENTS.md
+
+# Gerado por `pnpm baseline` (JSON.stringify)
+docs/quality/baselines/*.json
