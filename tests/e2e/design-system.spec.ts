@@ -8,9 +8,28 @@ import { trackPageIssues } from './support/page-issues.ts'
 
 const path = '/design-system'
 
+/**
+ * Abre a galeria e espera a rede ficar ociosa: os scripts já carregaram e o React já ligou os
+ * handlers. Sem isso, um teste de teclado pode agir sobre o HTML do servidor antes da
+ * hidratação (mais lenta no WebKit) e medir uma corrida, não o componente.
+ */
 async function openGallery(page: Page) {
-  await page.goto(path)
+  await page.goto(path, { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible()
+}
+
+/** Espera dois quadros de renderização: eventos de rolagem pendentes já foram entregues. */
+function afterNextFrames(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            resolve()
+          })
+        })
+      }),
+  )
 }
 
 /** Indica se o elemento com foco está dentro do contêiner. */
@@ -19,14 +38,18 @@ function focusedIsInside(container: Locator) {
 }
 
 test.describe('galeria: carregamento e acessibilidade', () => {
-  test('carrega sem erros de console, exceções ou falhas de rede', async ({ page }) => {
-    const issues = trackPageIssues(page)
+  test(
+    'carrega sem erros de console, exceções ou falhas de rede',
+    { tag: '@engines' },
+    async ({ page }) => {
+      const issues = trackPageIssues(page)
 
-    const response = await page.goto(path, { waitUntil: 'networkidle' })
+      const response = await page.goto(path, { waitUntil: 'networkidle' })
 
-    expect(response?.status()).toBe(200)
-    expect(issues).toEqual([])
-  })
+      expect(response?.status()).toBe(200)
+      expect(issues).toEqual([])
+    },
+  )
 
   test('não é indexável', async ({ page }) => {
     await openGallery(page)
@@ -34,7 +57,7 @@ test.describe('galeria: carregamento e acessibilidade', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
   })
 
-  test('não possui violações detectáveis pelo axe', async ({ page }) => {
+  test('não possui violações detectáveis pelo axe', { tag: '@engines' }, async ({ page }) => {
     await openGallery(page)
 
     const results = await new AxeBuilder({ page }).analyze()
@@ -44,7 +67,7 @@ test.describe('galeria: carregamento e acessibilidade', () => {
     ).toEqual([])
   })
 
-  test('todo elemento interativo tem nome acessível', async ({ page }) => {
+  test('todo elemento interativo tem nome acessível', { tag: '@engines' }, async ({ page }) => {
     await openGallery(page)
 
     const unnamed = await page
@@ -147,7 +170,7 @@ test.describe('galeria: formulários', () => {
     await expect(page.getByLabel('Plano atual')).toBeDisabled()
   })
 
-  test('select nativo aceita escolha pelo teclado', async ({ page }) => {
+  test('select nativo aceita escolha pelo teclado', { tag: '@engines' }, async ({ page }) => {
     await openGallery(page)
 
     const select = page.getByLabel('Frequência de verificação')
@@ -158,7 +181,7 @@ test.describe('galeria: formulários', () => {
     await expect(select).toHaveValue('60')
   })
 
-  test('radio, checkbox e switch respondem ao teclado', async ({ page }) => {
+  test('radio, checkbox e switch respondem ao teclado', { tag: '@engines' }, async ({ page }) => {
     await openGallery(page)
 
     const group = page.getByRole('group', { name: 'Canal de alerta' })
@@ -183,28 +206,43 @@ test.describe('galeria: formulários', () => {
 })
 
 test.describe('galeria: sobreposições', () => {
-  test('diálogo prende o foco, fecha com Escape e devolve o foco', async ({ page }) => {
-    await openGallery(page)
+  test(
+    'diálogo prende o foco, fecha com Escape e devolve o foco',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
 
-    const trigger = page.getByRole('button', { name: 'Pausar monitoramento', exact: true }).first()
-    await trigger.click()
+      const trigger = page
+        .getByRole('button', { name: 'Pausar monitoramento', exact: true })
+        .first()
+      await trigger.click()
 
-    const dialog = page.getByRole('dialog', { name: 'Pausar o monitoramento?' })
-    await expect(dialog).toBeVisible()
-    await expect(dialog).toHaveAccessibleDescription(/Nenhuma verificação será feita/)
-    // A ação mais segura recebe o foco inicial.
-    await expect(dialog.getByRole('button', { name: 'Continuar monitorando' })).toBeFocused()
+      const dialog = page.getByRole('dialog', { name: 'Pausar o monitoramento?' })
+      await expect(dialog).toBeVisible()
+      await expect(dialog).toHaveAccessibleDescription(/Nenhuma verificação será feita/)
+      // A ação mais segura recebe o foco inicial.
+      await expect(dialog.getByRole('button', { name: 'Continuar monitorando' })).toBeFocused()
 
-    // Percorre todos os elementos focáveis duas vezes, nos dois sentidos: o foco nunca sai.
-    for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
-      await page.keyboard.press(key)
-      expect(await focusedIsInside(dialog), `foco fora do diálogo após ${key}`).toBe(true)
-    }
+      // Percorre todos os elementos focáveis duas vezes, nos dois sentidos: o foco nunca sai.
+      for (const key of [
+        'Tab',
+        'Tab',
+        'Tab',
+        'Tab',
+        'Tab',
+        'Shift+Tab',
+        'Shift+Tab',
+        'Shift+Tab',
+      ]) {
+        await page.keyboard.press(key)
+        expect(await focusedIsInside(dialog), `foco fora do diálogo após ${key}`).toBe(true)
+      }
 
-    await page.keyboard.press('Escape')
-    await expect(dialog).toBeHidden()
-    await expect(trigger).toBeFocused()
-  })
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+      await expect(trigger).toBeFocused()
+    },
+  )
 
   test('ações do rodapé fecham o diálogo e devolvem o foco', async ({ page }) => {
     await openGallery(page)
@@ -219,44 +257,52 @@ test.describe('galeria: sobreposições', () => {
     await expect(trigger).toBeFocused()
   })
 
-  test('a página ao fundo fica inerte enquanto o diálogo está aberto', async ({ page }) => {
-    await openGallery(page)
+  test(
+    'a página ao fundo fica inerte enquanto o diálogo está aberto',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
 
-    await page.getByRole('button', { name: 'Editar destinatários' }).click()
-    await expect(page.getByRole('dialog', { name: 'Destinatários dos alertas' })).toBeVisible()
+      await page.getByRole('button', { name: 'Editar destinatários' }).click()
+      await expect(page.getByRole('dialog', { name: 'Destinatários dos alertas' })).toBeVisible()
 
-    // Fora do diálogo modal, nada recebe foco, nem por script, e a página não rola.
-    const outsideTookFocus = await page
-      .getByRole('button', { name: 'Iniciar verificação' })
-      .evaluate((button) => {
-        button.focus()
-        return document.activeElement === button
-      })
-    expect(outsideTookFocus).toBe(false)
-    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
-  })
+      // Fora do diálogo modal, nada recebe foco, nem por script, e a página não rola.
+      const outsideTookFocus = await page
+        .getByRole('button', { name: 'Iniciar verificação' })
+        .evaluate((button) => {
+          button.focus()
+          return document.activeElement === button
+        })
+      expect(outsideTookFocus).toBe(false)
+      await expect(page.locator('html')).toHaveCSS('overflow', 'hidden')
+    },
+  )
 
-  test('menu suspenso navega com setas, fecha com Escape e devolve o foco', async ({ page }) => {
-    await openGallery(page)
+  test(
+    'menu suspenso navega com setas, fecha com Escape e devolve o foco',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
 
-    const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
-    await trigger.focus()
-    await page.keyboard.press('Enter')
+      const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
+      await trigger.focus()
+      await page.keyboard.press('Enter')
 
-    const menu = page.getByRole('menu')
-    await expect(menu).toBeVisible()
-    await expect(menu.getByRole('menuitem')).toHaveCount(4)
-    await expect(menu.getByRole('menuitem', { name: 'Verificar agora' })).toBeFocused()
+      const menu = page.getByRole('menu')
+      await expect(menu).toBeVisible()
+      await expect(menu.getByRole('menuitem')).toHaveCount(4)
+      await expect(menu.getByRole('menuitem', { name: 'Verificar agora' })).toBeFocused()
 
-    await page.keyboard.press('ArrowDown')
-    await expect(menu.getByRole('menuitem', { name: 'Pausar monitoramento' })).toBeFocused()
-    await page.keyboard.press('End')
-    await expect(menu.getByRole('menuitem', { name: 'Excluir monitor' })).toBeFocused()
+      await page.keyboard.press('ArrowDown')
+      await expect(menu.getByRole('menuitem', { name: 'Pausar monitoramento' })).toBeFocused()
+      await page.keyboard.press('End')
+      await expect(menu.getByRole('menuitem', { name: 'Excluir monitor' })).toBeFocused()
 
-    await page.keyboard.press('Escape')
-    await expect(menu).toBeHidden()
-    await expect(trigger).toBeFocused()
-  })
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+      await expect(trigger).toBeFocused()
+    },
+  )
 
   test('menu suspenso marca itens indisponíveis', async ({ page }) => {
     await openGallery(page)
@@ -268,58 +314,74 @@ test.describe('galeria: sobreposições', () => {
     ).toHaveAttribute('aria-disabled', 'true')
   })
 
-  test('tooltip aparece com o foco do teclado e some com Escape', async ({ page }) => {
-    await openGallery(page)
+  test(
+    'tooltip aparece com o foco do teclado e some com Escape',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
 
-    // O Radix só abre o tooltip com foco de teclado (:focus-visible), não com foco por script.
-    const button = page.getByRole('button', { name: 'Pausar alertas', exact: true })
-    await button.focus()
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Shift+Tab')
-    await expect(button).toBeFocused()
+      // O Radix só abre o tooltip com foco de teclado (:focus-visible), não com foco por script.
+      const button = page.getByRole('button', { name: 'Pausar alertas', exact: true })
+      // O Radix fecha o tooltip quando a página rola. Focar um botão fora da tela rola a página
+      // e o evento de rolagem chega depois; traz o botão à vista e espera esse evento passar.
+      await button.scrollIntoViewIfNeeded()
+      await afterNextFrames(page)
+      await button.focus()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Shift+Tab')
+      await expect(button).toBeFocused()
 
-    const tooltip = page.getByRole('tooltip')
-    await expect(tooltip).toHaveText('Pausar alertas desta loja')
-    await page.keyboard.press('Escape')
-    await expect(tooltip).toBeHidden()
-    await expect(button).toBeFocused()
-  })
+      const tooltip = page.getByRole('tooltip')
+      await expect(tooltip).toHaveText('Pausar alertas desta loja')
+      await page.keyboard.press('Escape')
+      await expect(tooltip).toBeHidden()
+      await expect(button).toBeFocused()
+    },
+  )
 })
 
 test.describe('galeria: navegação', () => {
-  test('abas alternam com as setas e mostram o painel correspondente', async ({ page }) => {
-    await openGallery(page)
+  test(
+    'abas alternam com as setas e mostram o painel correspondente',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
 
-    const tablist = page.getByRole('tablist', { name: 'Detalhes do monitor' })
-    const first = tablist.getByRole('tab', { name: /Incidentes/ })
-    await expect(first).toHaveAttribute('aria-selected', 'true')
+      const tablist = page.getByRole('tablist', { name: 'Detalhes do monitor' })
+      const first = tablist.getByRole('tab', { name: /Incidentes/ })
+      await expect(first).toHaveAttribute('aria-selected', 'true')
 
-    await first.focus()
-    await page.keyboard.press('ArrowRight')
+      await first.focus()
+      await page.keyboard.press('ArrowRight')
 
-    const second = tablist.getByRole('tab', { name: 'Verificações' })
-    await expect(second).toBeFocused()
-    await expect(second).toHaveAttribute('aria-selected', 'true')
-    await expect(page.getByRole('tabpanel', { name: 'Verificações' })).toContainText(
-      '48 verificações',
-    )
-  })
+      const second = tablist.getByRole('tab', { name: 'Verificações' })
+      await expect(second).toBeFocused()
+      await expect(second).toHaveAttribute('aria-selected', 'true')
+      await expect(page.getByRole('tabpanel', { name: 'Verificações' })).toContainText(
+        '48 verificações',
+      )
+    },
+  )
 
-  test('acordeão abre com o teclado e mantém um item aberto por vez', async ({ page }) => {
-    await openGallery(page)
+  test(
+    'acordeão abre com o teclado e mantém um item aberto por vez',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
 
-    const first = page.locator('summary', { hasText: 'Como o VendaGuard verifica a loja?' })
-    const second = page.locator('summary', {
-      hasText: 'O que significa uma verificação inconclusiva?',
-    })
-    await expect(first.locator('..')).toHaveAttribute('open', '')
+      const first = page.locator('summary', { hasText: 'Como o VendaGuard verifica a loja?' })
+      const second = page.locator('summary', {
+        hasText: 'O que significa uma verificação inconclusiva?',
+      })
+      await expect(first.locator('..')).toHaveAttribute('open', '')
 
-    await second.focus()
-    await page.keyboard.press('Enter')
+      await second.focus()
+      await page.keyboard.press('Enter')
 
-    await expect(second.locator('..')).toHaveAttribute('open', '')
-    await expect(first.locator('..')).not.toHaveAttribute('open')
-  })
+      await expect(second.locator('..')).toHaveAttribute('open', '')
+      await expect(first.locator('..')).not.toHaveAttribute('open')
+    },
+  )
 
   test('paginação e trilha marcam a página atual', async ({ page }) => {
     await openGallery(page)
@@ -335,17 +397,28 @@ test.describe('galeria: navegação', () => {
     await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText('Compra com cartão')
   })
 
-  test('o link de pular conteúdo é o primeiro foco e leva ao conteúdo', async ({ page }) => {
-    await openGallery(page)
+  test(
+    'o link de pular conteúdo é o primeiro foco e leva ao conteúdo',
+    { tag: '@engines' },
+    async ({ page, browserName }) => {
+      await openGallery(page)
 
-    await page.keyboard.press('Tab')
-    const skip = page.getByRole('link', { name: 'Pular para o conteúdo' })
-    await expect(skip).toBeFocused()
-    await expect(skip).toBeInViewport()
+      const skip = page.getByRole('link', { name: 'Pular para o conteúdo' })
+      if (browserName === 'webkit') {
+        // O WebKit não inclui links na ordem de Tab por padrão (no Safari, depende de uma
+        // preferência do sistema). Aqui se verifica o comportamento do link ao receber foco;
+        // a ordem de Tab é verificada no Chromium e no Firefox.
+        await skip.focus()
+      } else {
+        await page.keyboard.press('Tab')
+      }
+      await expect(skip).toBeFocused()
+      await expect(skip).toBeInViewport()
 
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(/#conteudo$/)
-  })
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(/#conteudo$/)
+    },
+  )
 })
 
 test.describe('galeria: componentes de monitoramento', () => {
@@ -356,7 +429,8 @@ test.describe('galeria: componentes de monitoramento', () => {
     await expect(interrupted).toContainText('Jornada interrompida em Checkout.')
     await expect(interrupted.locator('li')).toHaveCount(5)
     await expect(interrupted.locator('li').nth(3)).toContainText('Falha')
-    await expect(interrupted.locator('li').nth(4)).toContainText('Não verificado')
+    // Depois da falha, a etapa não foi alcançada: não é o mesmo que 'não verificada'.
+    await expect(interrupted.locator('li').nth(4)).toContainText('Não alcançada')
 
     const inconclusive = page.getByRole('region', { name: 'Compra com boleto' })
     await expect(inconclusive).toContainText('Verificação inconclusiva em Produto')
@@ -393,7 +467,16 @@ test.describe('galeria: componentes de monitoramento', () => {
       page.getByRole('img', {
         name: '48 verificações: 41 operacionais, 4 com degradação, 2 falhas e 1 inconclusiva.',
       }),
-    ).toHaveCount(2)
+    ).toHaveCount(1)
+    // A composição conta a mesma história do incidente aberto: 4 falhas seguidas no fim.
+    await expect(
+      page.locator('#composicao').getByRole('img', {
+        name: '48 verificações: 40 operacionais, 3 com degradação, 4 falhas e 1 inconclusiva.',
+      }),
+    ).toBeVisible()
+    await expect(page.locator('#composicao')).toContainText(
+      '91,49% das verificações conclusivas concluíram a jornada',
+    )
     await expect(page.locator('#monitoramento')).toContainText(
       '95,74% das verificações conclusivas concluíram a jornada',
     )
@@ -408,7 +491,9 @@ test.describe('galeria: componentes de monitoramento', () => {
     await expect(open).toContainText('Severidade crítica')
     await expect(open).toContainText('Em aberto')
     await expect(open).toContainText('Etapa afetada')
-    await expect(open).toContainText('Clientes não conseguem informar o CEP')
+    // Consequência potencial, sem afirmar que clientes reais perderam vendas.
+    await expect(open).toContainText('Se o erro também ocorre para clientes')
+    await expect(open).toContainText('Evidência')
 
     const resolved = page
       .getByRole('article', { name: 'Página de produto lenta em conexões móveis' })
@@ -446,5 +531,233 @@ test.describe('galeria com prefers-reduced-motion', () => {
       Number.parseFloat(getComputedStyle(element).transitionDuration),
     )
     expect(duration).toBeLessThanOrEqual(0.001)
+  })
+})
+
+/** Torna as transições longas o bastante para observar o estado intermediário de saída. */
+async function slowDownMotion(page: Page) {
+  await page.addStyleTag({
+    content: ':root { --duration-instant: 700ms; --duration-fast: 700ms; --duration-base: 700ms; }',
+  })
+}
+
+test.describe('galeria: abas sincronizadas com a URL', () => {
+  const tablist = (page: Page) => page.getByRole('tablist', { name: 'Incidentes do monitor' })
+
+  test('acesso direto abre a aba pedida e a atualização da página a mantém', async ({ page }) => {
+    await page.goto(`${path}?incidentes=resolvidos`)
+
+    const resolved = tablist(page).getByRole('tab', { name: /Resolvidos/ })
+    await expect(resolved).toHaveAttribute('aria-selected', 'true')
+    await expect(page.getByRole('tabpanel', { name: /Resolvidos/ })).toContainText(
+      'Página de produto lenta em conexões móveis',
+    )
+
+    await page.reload()
+    await expect(resolved).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test(
+    'Voltar e Avançar restauram a aba; outros parâmetros e o fragmento são preservados',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await page.goto(`${path}?pagina=6#composicao`)
+      const open = tablist(page).getByRole('tab', { name: /Em aberto/ })
+      const resolved = tablist(page).getByRole('tab', { name: /Resolvidos/ })
+      await expect(open).toHaveAttribute('aria-selected', 'true')
+
+      await resolved.click()
+      await expect(resolved).toHaveAttribute('aria-selected', 'true')
+      await expect(page).toHaveURL(/\?pagina=6&incidentes=resolvidos#composicao$/)
+
+      await page.goBack()
+      await expect(page).toHaveURL(/\?pagina=6#composicao$/)
+      await expect(open).toHaveAttribute('aria-selected', 'true')
+
+      await page.goForward()
+      await expect(page).toHaveURL(/incidentes=resolvidos/)
+      await expect(resolved).toHaveAttribute('aria-selected', 'true')
+    },
+  )
+
+  test('valor desconhecido na URL cai na aba padrão, sem erro', async ({ page }) => {
+    const issues = trackPageIssues(page)
+    await page.goto(`${path}?incidentes=qualquer-coisa`)
+
+    await expect(tablist(page).getByRole('tab', { name: /Em aberto/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(issues).toEqual([])
+  })
+
+  test('as setas trocam de aba e atualizam a URL', { tag: '@engines' }, async ({ page }) => {
+    await openGallery(page)
+
+    await tablist(page)
+      .getByRole('tab', { name: /Em aberto/ })
+      .focus()
+    await page.keyboard.press('ArrowRight')
+
+    const resolved = tablist(page).getByRole('tab', { name: /Resolvidos/ })
+    await expect(resolved).toBeFocused()
+    await expect(resolved).toHaveAttribute('aria-selected', 'true')
+    await expect(page).toHaveURL(/incidentes=resolvidos/)
+  })
+
+  test('abas locais não alteram a URL', async ({ page }) => {
+    await openGallery(page)
+
+    await page
+      .getByRole('tablist', { name: 'Detalhes do monitor' })
+      .getByRole('tab', { name: 'Verificações' })
+      .click()
+
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+  })
+})
+
+test.describe('galeria: abas fora da área visível', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test(
+    'indica abas escondidas, mantém a ativa visível e não transborda a página',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
+      const list = page.getByRole('tablist', { name: 'Detalhes do monitor' })
+      const frame = list.locator('..')
+      await list.scrollIntoViewIfNeeded()
+
+      // Há aba cortada à direita, nenhuma à esquerda.
+      await expect(frame).toHaveAttribute('data-overflow-end', '')
+      await expect(frame).not.toHaveAttribute('data-overflow-start', '')
+
+      // Pelo teclado até a última aba: ela fica inteira dentro da lista.
+      await list.getByRole('tab', { name: /Incidentes/ }).focus()
+      await page.keyboard.press('End')
+      const last = list.getByRole('tab', { name: 'Configuração' })
+      await expect(last).toBeFocused()
+      await expect(frame).toHaveAttribute('data-overflow-start', '')
+      await expect(frame).not.toHaveAttribute('data-overflow-end', '')
+      const lastRight = await last.evaluate((tab) => tab.getBoundingClientRect().right)
+      const listRight = await list.evaluate((element) => element.getBoundingClientRect().right)
+      expect(lastRight).toBeLessThanOrEqual(listRight + 1)
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow).toBe(0)
+    },
+  )
+})
+
+/** O <dialog> fechado sai da árvore de acessibilidade: localiza pelo título, não pelo papel. */
+const dialogTitled = (page: Page, title: string) =>
+  page.locator('dialog').filter({ has: page.locator('h2', { hasText: title }) })
+
+test.describe('galeria: saída das sobreposições', () => {
+  test(
+    'o diálogo anima a saída, continua modal e não aceita cliques enquanto fecha',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
+      await slowDownMotion(page)
+
+      const trigger = page
+        .getByRole('button', { name: 'Pausar monitoramento', exact: true })
+        .first()
+      await trigger.click()
+      const dialog = dialogTitled(page, 'Pausar o monitoramento?')
+      await expect(dialog).toBeVisible()
+
+      await page.keyboard.press('Escape')
+      // Durante a saída: ainda aberto e modal, marcado como fechando e sem receber cliques.
+      await expect(dialog).toHaveAttribute('data-closing', '')
+      await expect(dialog).toHaveJSProperty('open', true)
+      await expect(dialog).toHaveCSS('pointer-events', 'none')
+      // Um segundo Escape durante a saída não causa erro nem fecha duas vezes.
+      await page.keyboard.press('Escape')
+
+      await expect(dialog).toBeHidden()
+      await expect(dialog).not.toHaveAttribute('data-closing', '')
+      await expect(trigger).toBeFocused()
+    },
+  )
+
+  test('a ação do rodapé define o resultado e o clique no fundo fecha o diálogo', async ({
+    page,
+  }) => {
+    await openGallery(page)
+
+    const trigger = page.getByRole('button', { name: 'Pausar monitoramento', exact: true }).first()
+    await trigger.click()
+    const dialog = dialogTitled(page, 'Pausar o monitoramento?')
+    await dialog.getByRole('button', { name: 'Pausar monitoramento' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(dialog).toHaveJSProperty('returnValue', 'pausar')
+
+    await trigger.click()
+    await expect(dialog).toBeVisible()
+    // Canto superior esquerdo da janela: fora da caixa do diálogo, sobre o fundo.
+    await page.mouse.click(5, 5)
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  })
+
+  test(
+    'o menu anima a saída sem itens interativos e devolve o foco',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
+      await slowDownMotion(page)
+
+      const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
+      await trigger.click()
+      const menu = page.locator('[role="menu"]')
+      await expect(menu).toHaveAttribute('data-state', 'open')
+
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveAttribute('data-state', 'closed')
+      await expect(menu).toHaveCSS('pointer-events', 'none')
+      await expect(menu).toHaveCount(0)
+      await expect(trigger).toBeFocused()
+    },
+  )
+
+  test(
+    'reabrir o menu durante a saída o deixa aberto e interativo',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await openGallery(page)
+      await slowDownMotion(page)
+
+      const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
+      await trigger.click()
+      await page.keyboard.press('Escape')
+      await expect(trigger).toBeFocused()
+      // Ainda saindo: reabre pelo teclado antes de a animação terminar.
+      await page.keyboard.press('Enter')
+
+      const menu = page.getByRole('menu')
+      await expect(menu).toHaveAttribute('data-state', 'open')
+      await expect(menu).toHaveCSS('pointer-events', 'auto')
+      await expect(menu.getByRole('menuitem', { name: 'Verificar agora' })).toBeFocused()
+    },
+  )
+
+  test('reabrir o tooltip rapidamente pelo teclado o mantém visível', async ({ page }) => {
+    await openGallery(page)
+    const button = page.getByRole('button', { name: 'Pausar alertas', exact: true })
+    await button.scrollIntoViewIfNeeded()
+    await afterNextFrames(page)
+
+    for (let round = 0; round < 3; round += 1) {
+      await button.focus()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Shift+Tab')
+    }
+
+    await expect(page.getByRole('tooltip')).toHaveText('Pausar alertas desta loja')
   })
 })

@@ -3,7 +3,16 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { SYMBOL_DOT, SYMBOL_STROKE_PATH, WORDMARK_PATH } from './brand-paths'
+import { primitives } from '@/design/palette'
+
+import {
+  SYMBOL_DOT,
+  SYMBOL_GLYPH_TRANSFORM,
+  SYMBOL_GRADIENT_STOPS,
+  SYMBOL_STROKE_PATH,
+  SYMBOL_TILE,
+  WORDMARK_PATH,
+} from './brand-paths'
 
 const repoRoot = path.join(import.meta.dirname, '../../../../..')
 const brandDir = path.join(repoRoot, 'docs/brand')
@@ -31,7 +40,8 @@ describe('assets da marca', () => {
     '$name é SVG autocontido, sem scripts nem recursos externos',
     ({ svg }) => {
       expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true)
-      expect(svg).not.toMatch(/<script|<image|<foreignObject|href=|url\(|@import|<style/i)
+      // `url(#…)` aponta para o gradiente ou a máscara do próprio arquivo; nada externo.
+      expect(svg).not.toMatch(/<script|<image|<foreignObject|href=|url\((?!#)|@import|<style/i)
       expect(Buffer.byteLength(svg)).toBeLessThan(6 * 1024)
     },
   )
@@ -44,9 +54,24 @@ describe('assets da marca', () => {
       }
       expect(svg, name).toContain(`d="${SYMBOL_STROKE_PATH}"`)
       expect(svg, name).toContain(`cx="${String(SYMBOL_DOT.cx)}"`)
+      expect(svg, name).toContain(`transform="${SYMBOL_GLYPH_TRANSFORM}"`)
+      expect(svg, name).toContain(`rx="${String(SYMBOL_TILE.radius)}"`)
       if (name.includes('logo')) expect(svg, name).toContain(WORDMARK_PATH)
     }
     expect(favicon).toContain(`d="${SYMBOL_STROKE_PATH}"`)
+    expect(favicon).toContain(`transform="${SYMBOL_GLYPH_TRANSFORM}"`)
+  })
+
+  it('o gradiente do ladrilho usa exatamente as paradas aurora da paleta', () => {
+    const expected = SYMBOL_GRADIENT_STOPS.map((stop) => primitives[stop.token].toUpperCase())
+    for (const svg of [
+      favicon,
+      ...assets.filter((a) => !a.name.includes('mono')).map((a) => a.svg),
+    ]) {
+      if (!svg.includes('linearGradient')) continue
+      const used = [...svg.matchAll(/stop-color="(#[0-9A-F]{6})"/g)].map((match) => match[1])
+      expect(used).toEqual(expected)
+    }
   })
 
   it('versões que vão para fora do produto têm nome acessível', () => {

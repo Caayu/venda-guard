@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
       <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight">Página não encontrada</h1>
+        <h1 className="text-3xl font-medium">Página não encontrada</h1>
         <p className="mt-4 text-md text-ink-muted">
           O endereço acessado não existe. Confira o link ou volte ao início.
         </p>

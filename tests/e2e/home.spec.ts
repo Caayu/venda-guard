@@ -35,16 +35,20 @@ test.describe('página inicial', () => {
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /icon\.svg/)
   })
 
-  test('carrega sem erros de console, exceções ou falhas de rede', async ({ page }) => {
-    const issues = trackPageIssues(page)
+  test(
+    'carrega sem erros de console, exceções ou falhas de rede',
+    { tag: '@engines' },
+    async ({ page }) => {
+      const issues = trackPageIssues(page)
 
-    const response = await page.goto('/', { waitUntil: 'networkidle' })
+      const response = await page.goto('/', { waitUntil: 'networkidle' })
 
-    expect(response?.status()).toBe(200)
-    expect(issues).toEqual([])
-  })
+      expect(response?.status()).toBe(200)
+      expect(issues).toEqual([])
+    },
+  )
 
-  test('não apresenta overflow horizontal', async ({ page }) => {
+  test('não apresenta overflow horizontal', { tag: '@engines' }, async ({ page }) => {
     await page.goto('/')
 
     const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -55,15 +59,19 @@ test.describe('página inicial', () => {
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth)
   })
 
-  test('não possui violações de acessibilidade detectáveis pelo axe', async ({ page }) => {
-    await page.goto('/')
+  test(
+    'não possui violações de acessibilidade detectáveis pelo axe',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await page.goto('/')
 
-    const results = await new AxeBuilder({ page }).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
-    expect(
-      results.violations.map((violation) => `${violation.id} (${String(violation.impact)})`),
-    ).toEqual([])
-  })
+      expect(
+        results.violations.map((violation) => `${violation.id} (${String(violation.impact)})`),
+      ).toEqual([])
+    },
+  )
 })
 
 test.describe('rota inexistente', () => {
@@ -87,15 +95,19 @@ test.describe('rota inexistente', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'VendaGuard' })).toBeVisible()
   })
 
-  test('não possui violações de acessibilidade detectáveis pelo axe', async ({ page }) => {
-    await page.goto('/rota-que-nao-existe')
+  test(
+    'não possui violações de acessibilidade detectáveis pelo axe',
+    { tag: '@engines' },
+    async ({ page }) => {
+      await page.goto('/rota-que-nao-existe')
 
-    const results = await new AxeBuilder({ page }).analyze()
+      const results = await new AxeBuilder({ page }).analyze()
 
-    expect(
-      results.violations.map((violation) => `${violation.id} (${String(violation.impact)})`),
-    ).toEqual([])
-  })
+      expect(
+        results.violations.map((violation) => `${violation.id} (${String(violation.impact)})`),
+      ).toEqual([])
+    },
+  )
 })
 
 // O site ainda não tem tema escuro (a estrutura de tokens permite criá-lo, mas ele
@@ -108,7 +120,7 @@ test.describe('com preferência de tema escuro no sistema', () => {
     test(`${path} mantém fundo claro e contraste suficiente`, async ({ page }) => {
       await page.goto(path)
 
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 248, 244)')
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 247, 251)')
 
       const contrast = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
       expect(contrast.violations).toEqual([])

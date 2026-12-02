@@ -24,7 +24,7 @@ export function Badge({ tone = 'neutral', icon, className, children }: BadgeProp
   return (
     <span
       className={cx(
-        'inline-flex max-w-full items-center gap-1.5 rounded-xs px-1.5 py-0.5 text-xs leading-4 font-medium',
+        'inline-flex max-w-full items-center gap-1.5 rounded-xs px-2 py-0.5 text-xs leading-4 font-medium',
         colors.ink,
         colors.soft,
         className,

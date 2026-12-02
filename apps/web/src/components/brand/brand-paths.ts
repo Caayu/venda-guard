@@ -1,5 +1,8 @@
 // Geometria da marca VendaGuard. Fonte única para os componentes React
 // (logo.tsx) e para os arquivos SVG em docs/brand/ (conferidos por brand.test.ts).
+//
+// v0.3.1: o traço da jornada e o ponto continuam os mesmos; passam a viver dentro de um
+// ladrilho com o gradiente aurora (o fluxo da venda), recortados em branco.
 // O wordmark é o texto "VendaGuard" em Funnel Display 600 (OFL-1.1) convertido em
 // contornos, com espaçamento de -0,02 em: não depende de fonte em tempo de execução.
 
@@ -8,6 +11,20 @@ export const SYMBOL_STROKE_PATH = 'M5.1 9.9 13.7 25.4 20.3 15'
 export const SYMBOL_STROKE_WIDTH = 3.4
 /** Ponto de verificação: o estado vivo ao fim da jornada. */
 export const SYMBOL_DOT = { cx: 24.7, cy: 8.8, r: 3.9 } as const
+
+/** Ladrilho do símbolo (caixa 32 × 32) e o raio dos cantos. */
+export const SYMBOL_TILE = { size: 32, radius: 8 } as const
+/** O traço e o ponto encolhem para 72% no centro do ladrilho, com respiro nos cantos. */
+export const SYMBOL_GLYPH_TRANSFORM = 'translate(4.48 4.48) scale(0.72)'
+/** Espessura do traço dentro do grupo reduzido (equivale a 3,2/32 no ladrilho). */
+export const SYMBOL_GLYPH_STROKE_WIDTH = 4.44
+/** Paradas do gradiente do ladrilho, da esquerda-alto à direita-baixo (aurora sem a orquídea). */
+export const SYMBOL_GRADIENT_STOPS = [
+  { offset: 0, token: 'vg-aurora-cyan' },
+  { offset: 0.38, token: 'vg-aurora-azure' },
+  { offset: 0.7, token: 'vg-aurora-indigo' },
+  { offset: 1, token: 'vg-aurora-violet' },
+] as const
 
 /** Contorno do wordmark, com linha de base em y = 0 (caixa de 152 × 18,5). */
 export const WORDMARK_PATH =

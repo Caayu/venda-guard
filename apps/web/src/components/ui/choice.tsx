@@ -164,7 +164,7 @@ export function Switch({ label, description, className, id, ...props }: ChoicePr
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1 left-1 size-4 rounded-full bg-ink-muted shadow-raised transition-[translate,background-color] duration-(--duration-base) ease-standard peer-checked:translate-x-4 peer-checked:bg-surface"
+          className="pointer-events-none absolute top-1 left-1 size-4 rounded-full bg-ink-muted shadow-control transition-[translate,background-color] duration-(--duration-base) ease-standard peer-checked:translate-x-4 peer-checked:bg-surface"
         />
       </span>
     </label>

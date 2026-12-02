@@ -7,12 +7,12 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const base =
-  'relative inline-flex max-w-full items-center justify-center gap-2 rounded-sm text-center leading-tight font-medium select-none transition-[background-color,border-color,color,box-shadow] duration-(--duration-fast) ease-standard active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0'
+  'relative inline-flex max-w-full items-center justify-center gap-2 rounded-sm text-center leading-tight font-medium select-none transition-[background-color,border-color,color,box-shadow,translate] duration-(--duration-fast) ease-standard active:translate-y-px disabled:pointer-events-none not-aria-busy:disabled:opacity-50 aria-busy:cursor-progress [&_svg]:shrink-0'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-action text-on-action shadow-edge hover:bg-action-hover',
+  primary: 'bg-action text-on-action shadow-action hover:bg-action-hover',
   secondary:
-    'border border-line-strong bg-surface text-ink shadow-raised hover:border-ink-muted hover:bg-sunken',
+    'border border-line bg-surface text-ink shadow-control hover:border-line-strong hover:bg-canvas',
   ghost: 'text-ink-muted hover:bg-hover hover:text-ink',
   danger: 'bg-danger-mark text-on-action shadow-edge hover:bg-danger-ink',
 }

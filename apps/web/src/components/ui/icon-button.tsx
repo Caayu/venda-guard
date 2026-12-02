@@ -16,7 +16,8 @@ export interface IconButtonProps extends Omit<
 }
 
 const variants: Record<IconButtonVariant, string> = {
-  secondary: 'border border-line-strong bg-surface text-ink shadow-raised hover:bg-sunken',
+  secondary:
+    'border border-line bg-surface text-ink shadow-control hover:border-line-strong hover:bg-canvas',
   ghost: 'text-ink-muted hover:bg-hover hover:text-ink',
 }
 

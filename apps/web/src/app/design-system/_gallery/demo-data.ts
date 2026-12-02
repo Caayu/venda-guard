@@ -8,42 +8,50 @@ import type { Incident } from '@/components/monitoring/incident-summary'
 export const demoStore = 'loja-demonstracao.example'
 
 export const demoJourneyComplete: JourneyStep[] = [
-  { id: 'inicio', label: 'Página inicial', status: 'operational', detail: 'Carregou em 1,1 s' },
-  { id: 'produto', label: 'Produto', status: 'operational', detail: 'Preço e estoque visíveis' },
-  { id: 'carrinho', label: 'Carrinho', status: 'operational', detail: 'Item adicionado' },
+  { id: 'inicio', label: 'Página inicial', status: 'operational', duration: 1.1 },
+  {
+    id: 'produto',
+    label: 'Produto',
+    status: 'operational',
+    duration: 0.9,
+    detail: 'Preço e estoque visíveis',
+  },
+  { id: 'carrinho', label: 'Carrinho', status: 'operational', duration: 0.6 },
   {
     id: 'checkout',
     label: 'Checkout',
     status: 'degraded',
-    detail: 'Respondeu em 4,8 s; o esperado é até 3 s',
+    duration: 4.8,
+    detail: 'O esperado é até 3 s',
   },
-  { id: 'pagamento', label: 'Pagamento', status: 'operational', detail: 'Formulário disponível' },
+  { id: 'pagamento', label: 'Pagamento', status: 'operational', duration: 1.2 },
 ]
 
 export const demoJourneyInterrupted: JourneyStep[] = [
-  { id: 'inicio', label: 'Página inicial', status: 'operational', detail: 'Carregou em 1,3 s' },
-  { id: 'produto', label: 'Produto', status: 'operational', detail: 'Preço e estoque visíveis' },
-  { id: 'carrinho', label: 'Carrinho', status: 'operational', detail: 'Item adicionado' },
+  { id: 'inicio', label: 'Página inicial', status: 'operational', duration: 1.3 },
+  { id: 'produto', label: 'Produto', status: 'operational', duration: 0.9 },
+  { id: 'carrinho', label: 'Carrinho', status: 'operational', duration: 0.6 },
   {
     id: 'checkout',
     label: 'Checkout',
     status: 'failing',
+    duration: 4.2,
     detail: 'Erro 502 ao calcular o frete pelo CEP',
   },
-  { id: 'pagamento', label: 'Pagamento', status: 'not-checked', detail: 'Não alcançada' },
+  { id: 'pagamento', label: 'Pagamento', status: 'not-checked' },
 ]
 
 export const demoJourneyInconclusive: JourneyStep[] = [
-  { id: 'inicio', label: 'Página inicial', status: 'operational', detail: 'Carregou em 0,9 s' },
+  { id: 'inicio', label: 'Página inicial', status: 'operational', duration: 0.9 },
   {
     id: 'produto',
     label: 'Produto',
     status: 'inconclusive',
     detail: 'A verificação expirou após 30 s; a loja pode estar operacional',
   },
-  { id: 'carrinho', label: 'Carrinho', status: 'not-checked', detail: 'Não alcançada' },
-  { id: 'checkout', label: 'Checkout', status: 'not-checked', detail: 'Não alcançada' },
-  { id: 'pagamento', label: 'Pagamento', status: 'not-checked', detail: 'Não alcançada' },
+  { id: 'carrinho', label: 'Carrinho', status: 'not-checked' },
+  { id: 'checkout', label: 'Checkout', status: 'not-checked' },
+  { id: 'pagamento', label: 'Pagamento', status: 'not-checked' },
 ]
 
 /** Gera 48 verificações horárias determinísticas (mesmo resultado em todo build). */
@@ -66,6 +74,25 @@ export const demoChecksMixed = demoChecks({
 })
 
 export const demoChecksHealthy = demoChecks({ 12: 'degraded', 40: 'inconclusive' })
+
+/**
+ * Histórico da composição de referência, coerente com o restante da tela: verificação de hora
+ * em hora (28/11 09:00 a 30/11 08:00, horário de Brasília) e falhas seguidas desde 05:00 de
+ * 30/11 — o mesmo início do incidente aberto e da jornada interrompida.
+ */
+export const demoChecksIncident = demoChecks({
+  10: 'degraded',
+  11: 'degraded',
+  30: 'inconclusive',
+  43: 'degraded',
+  44: 'failing',
+  45: 'failing',
+  46: 'failing',
+  47: 'failing',
+})
+
+/** Última verificação da composição de referência (30/11, 08:00 em Brasília). */
+export const demoLastCheck = '2026-11-30T11:00:00.000Z'
 
 export const demoChecksUnstable = demoChecks({
   2: 'failing',
@@ -90,8 +117,10 @@ export const demoIncidentOpen: Incident = {
   severity: 'critical',
   state: 'open',
   step: 'Checkout',
-  consequence: 'Clientes não conseguem informar o CEP e, portanto, não concluem a compra.',
-  startedAt: '2026-11-29T19:04:00.000Z',
+  consequence:
+    'Se o erro também ocorre para clientes, eles não conseguem calcular o frete e não concluem a compra.',
+  evidence: 'Resposta HTTP 502 e captura de tela das 4 últimas verificações',
+  startedAt: '2026-11-30T08:00:00.000Z',
 }
 
 export const demoIncidentResolved: Incident = {
@@ -101,6 +130,7 @@ export const demoIncidentResolved: Incident = {
   state: 'resolved',
   step: 'Produto',
   consequence: 'Parte dos visitantes pode desistir antes de adicionar o item ao carrinho.',
+  evidence: 'Tempo de carregamento de 7,9 s em conexão móvel simulada',
   startedAt: '2026-11-27T13:12:00.000Z',
   resolvedAt: '2026-11-27T15:40:00.000Z',
 }
@@ -145,3 +175,19 @@ export const demoMonitors = [
     availability: 0.9912,
   },
 ] as const
+
+/**
+ * Séries diárias dos últimos 30 dias para as minisséries das métricas (fictícias e
+ * determinísticas). A disponibilidade cai no fim, com o incidente aberto.
+ */
+export const demoAvailabilitySeries = [
+  0.991, 0.994, 0.989, 0.996, 0.993, 0.99, 0.995, 0.997, 0.992, 0.988, 0.985, 0.99, 0.994, 0.996,
+  0.993, 0.991, 0.995, 0.998, 0.996, 0.992, 0.989, 0.993, 0.995, 0.997, 0.994, 0.99, 0.986, 0.981,
+  0.972, 0.958,
+]
+
+/** Mediana diária do tempo até o pagamento, em segundos. */
+export const demoPaymentTimeSeries = [
+  3.9, 3.8, 4.0, 3.7, 3.9, 4.1, 3.8, 3.6, 3.7, 3.9, 4.2, 4.0, 3.8, 3.7, 3.9, 4.0, 3.8, 3.6, 3.7,
+  3.9, 4.1, 4.3, 4.0, 3.9, 4.2, 4.4, 4.1, 4.3, 4.5, 4.6,
+]

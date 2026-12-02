@@ -1,6 +1,6 @@
 {
   "name": "vendaguard",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.2",
@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:engines": "playwright test --config playwright.engines.config.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && pnpm test:e2e",
     "audit:deps": "pnpm audit --audit-level high",
     "infra:check": "node --env-file-if-exists=.env scripts/check-infra.ts",

@@ -1,7 +1,11 @@
 import {
+  auroraStops,
   contrastPairs,
   contrastRatio,
+  inverseContrastPairs,
+  primitives,
   resolveSemantic,
+  type ColorContext,
   semanticColors,
   type SemanticColor,
 } from '@/design/palette'
@@ -14,11 +18,11 @@ const ratioFormatter = new Intl.NumberFormat('pt-BR', {
 })
 
 const institutional: { token: SemanticColor; name: string; role: string }[] = [
-  { token: 'inverse', name: 'Verde institucional', role: 'Ação primária, superfícies de marca' },
-  { token: 'canvas', name: 'Papel', role: 'Fundo da aplicação' },
+  { token: 'inverse', name: 'Azul-noite', role: 'Tinta, ação primária e visor de estado' },
+  { token: 'ink-link', name: 'Índigo', role: 'Links, foco e brilho da ação' },
+  { token: 'canvas', name: 'Névoa', role: 'Fundo frio da aplicação' },
   { token: 'surface', name: 'Superfície', role: 'Cartões, campos, menus' },
-  { token: 'ink', name: 'Tinta', role: 'Texto principal' },
-  { token: 'accent', name: 'Menta', role: 'Destaque sobre o verde, seleção' },
+  { token: 'accent-soft', name: 'Índigo suave', role: 'Item selecionado, seleção' },
   { token: 'line', name: 'Linha', role: 'Divisórias estruturais' },
 ]
 
@@ -39,31 +43,31 @@ const typeScale = [
     token: 'text-5xl',
     size: '64/64',
     sample: 'Vendas em observação',
-    className: 'font-display text-5xl font-semibold tracking-tight',
+    className: 'font-display text-5xl font-medium',
   },
   {
     token: 'text-4xl',
     size: '48/50',
     sample: 'Checkout verificado',
-    className: 'font-display text-4xl font-semibold tracking-tight',
+    className: 'font-display text-4xl font-medium',
   },
   {
     token: 'text-3xl',
     size: '38/42',
     sample: 'Título de página',
-    className: 'font-display text-3xl font-semibold tracking-tight',
+    className: 'font-display text-3xl font-medium',
   },
   {
     token: 'text-2xl',
     size: '30/36',
     sample: 'Número de destaque 99,82',
-    className: 'font-display text-2xl font-medium tracking-tight tabular-nums',
+    className: 'font-display text-2xl font-medium tabular-nums',
   },
   {
     token: 'text-xl',
     size: '24/30',
     sample: 'Título de seção',
-    className: 'font-display text-xl font-semibold tracking-tight',
+    className: 'font-display text-xl font-semibold',
   },
   {
     token: 'text-lg',
@@ -85,7 +89,7 @@ const typeScale = [
   },
   {
     token: 'text-sm',
-    size: '13/20',
+    size: '14/20',
     sample: 'Texto secundário, dicas e metadados.',
     className: 'text-sm',
   },
@@ -98,11 +102,12 @@ const radii = [
   { token: 'rounded-xs', px: '3 px', use: 'Checkbox, badge', className: 'rounded-xs' },
   { token: 'rounded-sm', px: '5 px', use: 'Botões, campos', className: 'rounded-sm' },
   { token: 'rounded-md', px: '8 px', use: 'Superfícies, alertas', className: 'rounded-md' },
-  { token: 'rounded-lg', px: '12 px', use: 'Diálogos', className: 'rounded-lg' },
+  { token: 'rounded-lg', px: '12 px', use: 'Painéis, diálogos', className: 'rounded-lg' },
 ]
 
 const shadows = [
-  { token: 'shadow-raised', use: 'Superfícies e controles em repouso', className: 'shadow-raised' },
+  { token: 'shadow-raised', use: 'Superfícies sobre o fundo', className: 'shadow-raised' },
+  { token: 'shadow-control', use: 'Campos e botões secundários', className: 'shadow-control' },
   { token: 'shadow-edge', use: 'Aresta inferior das ações sólidas', className: 'shadow-edge' },
   { token: 'shadow-overlay', use: 'Menus, tooltips e diálogos', className: 'shadow-overlay' },
 ]
@@ -120,6 +125,48 @@ const layers = [
   { token: '--z-modal', value: '60', use: 'Diálogos (camada superior nativa)' },
   { token: '--z-tooltip', value: '70', use: 'Tooltips e link de pular conteúdo' },
 ]
+
+function SemanticPalette({ context }: { context: ColorContext }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {semanticGroups.map((group) => (
+        <li
+          key={group.prefix}
+          className="overflow-hidden rounded-lg bg-surface shadow-raised ring-1 ring-line/70"
+        >
+          <div
+            className="flex h-16 items-end gap-3 px-4 pb-3"
+            style={{ backgroundColor: `var(--color-${group.prefix}-soft)` }}
+          >
+            <span
+              aria-hidden="true"
+              className="block size-4 rounded-full"
+              style={{ backgroundColor: `var(--color-${group.prefix}-mark)` }}
+            />
+            <span className="font-medium" style={{ color: `var(--color-${group.prefix}-ink)` }}>
+              {group.name}
+            </span>
+          </div>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-4 py-3 text-xs text-ink-muted">
+            {(['ink', 'mark', 'soft'] as const).map((role) => {
+              const token = `${group.prefix}-${role}` as SemanticColor
+              return (
+                <div key={role} className="contents">
+                  <dt>
+                    <code className="font-mono">{role}</code>
+                  </dt>
+                  <dd>
+                    <code className="font-mono uppercase">{resolveSemantic(token, context)}</code>
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 function Swatch({ token, name, role }: { token: SemanticColor; name: string; role: string }) {
   return (
@@ -148,7 +195,7 @@ export function FoundationsSection() {
     >
       <SubSection
         title="Paleta institucional"
-        description="Verde profundo e papel levemente esverdeado: precisão e calma, sem frieza bancária. O menta aparece pouco e sempre sobre o verde."
+        description="Névoa fria e azul-noite para texto e ação primária; índigo para links, foco e seleção. A cor expressiva mora no gradiente aurora, não nos controles."
       >
         <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-6">
           {institutional.map((item) => (
@@ -158,46 +205,38 @@ export function FoundationsSection() {
       </SubSection>
 
       <SubSection
-        title="Paleta semântica"
-        description="Cada estado tem três papéis: tinta (texto, ≥ 4,5:1), marca (indicador gráfico, ≥ 3:1) e fundo suave."
+        title="Gradiente aurora"
+        description="O fluxo da venda: ciano, azul, índigo, violeta e orquídea. Só aparece com propósito — faixas de composição, o ladrilho da marca, o trecho percorrido da jornada e as minisséries. Nunca carrega estado: verde, âmbar e rosa-vermelho ficam fora dele."
       >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {semanticGroups.map((group) => (
-            <li
-              key={group.prefix}
-              className="overflow-hidden rounded-md border border-line bg-surface"
-            >
-              <div
-                className="flex h-16 items-end gap-3 px-4 pb-3"
-                style={{ backgroundColor: `var(--color-${group.prefix}-soft)` }}
-              >
+        <div className="overflow-hidden rounded-lg shadow-raised ring-1 ring-line/70">
+          <div aria-hidden="true" className="h-28 aurora-ribbon [mask-image:none]" />
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-3 bg-surface p-4 text-xs text-ink-muted sm:grid-cols-5">
+            {auroraStops.map((stop) => (
+              <li key={stop} className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className="block size-4 rounded-full"
-                  style={{ backgroundColor: `var(--color-${group.prefix}-mark)` }}
+                  className="size-3 shrink-0 rounded-full"
+                  style={{ backgroundColor: `var(--${stop})` }}
                 />
-                <span className="font-medium" style={{ color: `var(--color-${group.prefix}-ink)` }}>
-                  {group.name}
-                </span>
-              </div>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-4 py-3 text-xs text-ink-muted">
-                {(['ink', 'mark', 'soft'] as const).map((role) => {
-                  const token = `${group.prefix}-${role}` as SemanticColor
-                  return (
-                    <div key={role} className="contents">
-                      <dt>
-                        <code className="font-mono">{role}</code>
-                      </dt>
-                      <dd>
-                        <code className="font-mono uppercase">{resolveSemantic(token)}</code>
-                      </dd>
-                    </div>
-                  )
-                })}
-              </dl>
-            </li>
-          ))}
-        </ul>
+                <code className="font-mono">{stop.replace('vg-aurora-', '')}</code>
+                <code className="font-mono uppercase">{primitives[stop]}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </SubSection>
+
+      <SubSection
+        title="Paleta semântica"
+        description="Cada estado tem três papéis: tinta (texto, ≥ 4,5:1), marca (indicador gráfico, ≥ 3:1) e fundo suave. Sobre o verde institucional, cada papel ganha uma variante clara."
+      >
+        <SemanticPalette context="default" />
+        <div data-surface="inverse" className="mt-4 rounded-md bg-inverse p-4 text-ink sm:p-5">
+          <p className="mb-3 text-sm text-ink-muted">
+            No visor de estado (contexto inverso), os mesmos tokens apontam para variantes claras.
+          </p>
+          <SemanticPalette context="inverse" />
+        </div>
       </SubSection>
 
       <SubSection
@@ -226,7 +265,7 @@ export function FoundationsSection() {
           role="region"
           aria-label="Contraste dos pares semânticos"
           tabIndex={0}
-          className="max-h-96 overflow-auto rounded-md border border-line bg-surface"
+          className="max-h-[28rem] [scrollbar-width:thin] [scrollbar-gutter:stable] overflow-auto rounded-lg bg-surface shadow-raised ring-1 ring-line/70"
         >
           <table className="w-full text-left text-sm">
             <thead className="sticky top-0 bg-sunken">
@@ -295,8 +334,9 @@ export function FoundationsSection() {
           </table>
         </div>
         <p className="mt-2 text-sm text-ink-muted">
-          {contrastPairs.length} pares verificados, {Object.keys(semanticColors).length} tokens de
-          cor.
+          {contrastPairs.length} pares do tema claro nesta tabela (role para ver todos), mais{' '}
+          {inverseContrastPairs.length} do visor noturno verificados nos testes;{' '}
+          {Object.keys(semanticColors).length} tokens de cor.
         </p>
       </SubSection>
 
@@ -306,7 +346,7 @@ export function FoundationsSection() {
       >
         <div className="grid gap-4 md:grid-cols-3">
           <Specimen label="Funnel Display, 300–800">
-            <p className="font-display text-4xl font-semibold tracking-tight">Aa 0123</p>
+            <p className="font-display text-4xl font-semibold">Aa 0123</p>
             <p className="mt-2 text-sm text-ink-muted">Títulos, métricas, wordmark</p>
           </Specimen>
           <Specimen label="Funnel Sans, 300–800">
@@ -397,7 +437,7 @@ export function FoundationsSection() {
         description="Movimento só responde a uma ação e mostra o que mudou. Curvas: ease-standard (mudanças de estado), ease-enter (o que surge), ease-exit (o que sai). Com prefers-reduced-motion, durações caem a zero e animações contínuas param."
       >
         <div className="grid gap-4 md:grid-cols-2">
-          <dl className="divide-y divide-line rounded-md border border-line bg-surface">
+          <dl className="divide-y divide-line rounded-lg bg-surface shadow-raised ring-1 ring-line/70">
             {motion.map((item) => (
               <div
                 key={item.token}
@@ -411,7 +451,7 @@ export function FoundationsSection() {
               </div>
             ))}
           </dl>
-          <dl className="divide-y divide-line rounded-md border border-line bg-surface">
+          <dl className="divide-y divide-line rounded-lg bg-surface shadow-raised ring-1 ring-line/70">
             {layers.map((item) => (
               <div
                 key={item.token}

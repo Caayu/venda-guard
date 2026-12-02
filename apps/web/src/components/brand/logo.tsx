@@ -1,35 +1,91 @@
-import { SYMBOL_DOT, SYMBOL_STROKE_PATH, SYMBOL_STROKE_WIDTH, WORDMARK_PATH } from './brand-paths'
+import { useId } from 'react'
+
+import {
+  SYMBOL_DOT,
+  SYMBOL_GLYPH_STROKE_WIDTH,
+  SYMBOL_GLYPH_TRANSFORM,
+  SYMBOL_GRADIENT_STOPS,
+  SYMBOL_STROKE_PATH,
+  SYMBOL_TILE,
+  WORDMARK_PATH,
+} from './brand-paths'
 
 /**
- * `brand`: traço verde institucional e ponto vivo, para fundos claros.
- * `reverse`: para superfícies `inverse` (verde profundo).
- * `mono`: herda `currentColor` em tudo (uso monocromático, impressão, marca-d'água).
+ * `brand`: ladrilho aurora e wordmark azul-noite, para fundos claros.
+ * `reverse`: o mesmo ladrilho, com wordmark claro, para superfícies `inverse`.
+ * `mono`: uma cor só (`currentColor`), com o traço recortado do ladrilho (impressão,
+ * marca-d'água, contextos de uma cor).
  */
 type LogoTone = 'brand' | 'reverse' | 'mono'
 
-const toneColors: Record<LogoTone, { stroke: string; dot: string; text: string }> = {
-  brand: { stroke: 'var(--vg-forest-900)', dot: 'var(--vg-green-500)', text: 'var(--color-ink)' },
-  reverse: {
-    stroke: 'var(--vg-paper-50)',
-    dot: 'var(--vg-mint-300)',
-    text: 'var(--vg-paper-50)',
-  },
-  mono: { stroke: 'currentColor', dot: 'currentColor', text: 'currentColor' },
+const wordmarkColor: Record<LogoTone, string> = {
+  brand: 'var(--vg-midnight-900)',
+  reverse: 'var(--vg-ice-50)',
+  mono: 'currentColor',
 }
 
-function SymbolShapes({ tone }: { tone: LogoTone }) {
-  const colors = toneColors[tone]
-  return (
-    <>
+/**
+ * O ladrilho do símbolo (caixa 32 × 32). Cada instância gera ids próprios para o gradiente e
+ * a máscara: várias marcas na mesma página não compartilham definições.
+ */
+function SymbolTile({ tone }: { tone: LogoTone }) {
+  const id = useId()
+  const gradientId = `${id}-aurora`
+  const maskId = `${id}-recorte`
+  const glyph = (color: string) => (
+    <g transform={SYMBOL_GLYPH_TRANSFORM}>
       <path
         d={SYMBOL_STROKE_PATH}
         fill="none"
-        stroke={colors.stroke}
-        strokeWidth={SYMBOL_STROKE_WIDTH}
+        style={{ stroke: color }}
+        strokeWidth={SYMBOL_GLYPH_STROKE_WIDTH}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={SYMBOL_DOT.cx} cy={SYMBOL_DOT.cy} r={SYMBOL_DOT.r} fill={colors.dot} />
+      <circle cx={SYMBOL_DOT.cx} cy={SYMBOL_DOT.cy} r={SYMBOL_DOT.r} style={{ fill: color }} />
+    </g>
+  )
+
+  if (tone === 'mono') {
+    return (
+      <>
+        <defs>
+          <mask id={maskId}>
+            <rect width={SYMBOL_TILE.size} height={SYMBOL_TILE.size} fill="white" />
+            {glyph('black')}
+          </mask>
+        </defs>
+        <rect
+          width={SYMBOL_TILE.size}
+          height={SYMBOL_TILE.size}
+          rx={SYMBOL_TILE.radius}
+          mask={`url(#${maskId})`}
+          style={{ fill: 'currentColor' }}
+        />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+          {SYMBOL_GRADIENT_STOPS.map((stop) => (
+            <stop
+              key={stop.offset}
+              offset={stop.offset}
+              style={{ stopColor: `var(--${stop.token})` }}
+            />
+          ))}
+        </linearGradient>
+      </defs>
+      <rect
+        width={SYMBOL_TILE.size}
+        height={SYMBOL_TILE.size}
+        rx={SYMBOL_TILE.radius}
+        fill={`url(#${gradientId})`}
+      />
+      {glyph('var(--vg-white)')}
     </>
   )
 }
@@ -51,19 +107,23 @@ function a11yProps(label: string | null) {
 export function BrandSymbol({ tone = 'brand', className, label = 'VendaGuard' }: BrandProps) {
   return (
     <svg viewBox="0 0 32 32" className={className} focusable="false" {...a11yProps(label)}>
-      <SymbolShapes tone={tone} />
+      <SymbolTile tone={tone} />
     </svg>
   )
 }
 
-/** Assinatura principal: símbolo + wordmark. Proporção 185 × 24. */
+/** Assinatura principal: ladrilho + wordmark. Proporção 185 × 24. */
 export function BrandLogo({ tone = 'brand', className, label = 'VendaGuard' }: BrandProps) {
   return (
     <svg viewBox="0 0 185 24" className={className} focusable="false" {...a11yProps(label)}>
-      <g transform="translate(-3.4 -4)">
-        <SymbolShapes tone={tone} />
+      <g transform="scale(0.75)">
+        <SymbolTile tone={tone} />
       </g>
-      <path transform="translate(32.5 22.4)" fill={toneColors[tone].text} d={WORDMARK_PATH} />
+      <path
+        transform="translate(32.5 22.4)"
+        style={{ fill: wordmarkColor[tone] }}
+        d={WORDMARK_PATH}
+      />
     </svg>
   )
 }
@@ -72,7 +132,7 @@ export function BrandLogo({ tone = 'brand', className, label = 'VendaGuard' }: B
 export function BrandWordmark({ tone = 'brand', className, label = 'VendaGuard' }: BrandProps) {
   return (
     <svg viewBox="0 -18.5 152.3 19" className={className} focusable="false" {...a11yProps(label)}>
-      <path fill={toneColors[tone].text} d={WORDMARK_PATH} />
+      <path style={{ fill: wordmarkColor[tone] }} d={WORDMARK_PATH} />
     </svg>
   )
 }

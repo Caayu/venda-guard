@@ -87,7 +87,7 @@ export function Field({
 
 // Borda ≥ 3:1; em erro, a borda vira vermelha e o rótulo ganha a mensagem com ícone.
 const controlBase =
-  'w-full min-w-0 rounded-sm border border-line-strong bg-surface text-base text-ink shadow-raised transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-focus focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:bg-sunken disabled:opacity-60 aria-invalid:border-danger-mark aria-invalid:ring-1 aria-invalid:ring-danger-mark'
+  'w-full min-w-0 rounded-sm border border-line-strong bg-surface text-base text-ink shadow-control transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-focus focus-visible:shadow-focus focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:bg-sunken disabled:opacity-60 aria-invalid:border-danger-mark aria-invalid:ring-1 aria-invalid:ring-danger-mark'
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(controlBase, 'h-11 px-3 sm:h-10', className)} {...props} />

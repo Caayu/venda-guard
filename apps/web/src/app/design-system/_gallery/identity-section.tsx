@@ -11,7 +11,6 @@ import {
   Store,
 } from 'lucide-react'
 
-import { SYMBOL_DOT, SYMBOL_STROKE_PATH, SYMBOL_STROKE_WIDTH } from '@/components/brand/brand-paths'
 import { BrandLogo, BrandSymbol, BrandWordmark } from '@/components/brand/logo'
 import type { CheckStatus } from '@/components/ui/status'
 import { statusLabel } from '@/components/ui/status'
@@ -52,11 +51,11 @@ export function IdentitySection() {
     <GallerySection
       id="identidade"
       title="Identidade"
-      description="O símbolo é um traço que desce, toca o fundo e se recupera até um ponto: a verificação que confirma que a loja continua vendendo. Ele lê como V, como sinal de conferido e como um percurso com estação final."
+      description="O símbolo é o traço de uma jornada que desce, toca o fundo e se recupera até um ponto — a verificação que confirma que a loja continua vendendo — recortado em branco num ladrilho com o gradiente aurora, o fluxo da venda. Funciona como ícone de aplicativo, favicon e assinatura."
     >
       <SubSection
         title="Assinatura"
-        description="Use a versão principal sobre fundos claros e a reversa sobre o verde institucional. As monocromáticas servem a impressão, marca-d'água e contextos de uma cor só."
+        description="O ladrilho aurora funciona sobre fundos claros e escuros; a versão reversa só troca a cor do wordmark. As monocromáticas recortam o traço de um ladrilho de uma cor só (impressão, marca-d'água)."
       >
         <div className="grid gap-4 md:grid-cols-2">
           <Specimen label="Principal, sobre fundo claro">
@@ -64,7 +63,7 @@ export function IdentitySection() {
               <BrandLogo className="h-8 w-auto max-w-full" />
             </div>
           </Specimen>
-          <Specimen label="Reversa, sobre superfície inverse" frame="inverse">
+          <Specimen label="Reversa, sobre o azul-noite" frame="inverse">
             <div className="flex min-h-24 items-center">
               <BrandLogo tone="reverse" className="h-8 w-auto max-w-full" />
             </div>
@@ -84,7 +83,7 @@ export function IdentitySection() {
 
       <SubSection
         title="Símbolo, wordmark e favicon"
-        description="O símbolo funciona sozinho a partir de 16 px. O wordmark é Funnel Display 600 convertido em contornos, com espaçamento de -0,02 em; não depende de fonte instalada."
+        description="O símbolo funciona sozinho a partir de 16 px: o traço ocupa 72% do ladrilho, com cantos de 8/32. O wordmark é Funnel Display 600 convertido em contornos; não depende de fonte instalada."
       >
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <Specimen label="Símbolo em 64, 32, 24 e 16 px">
@@ -97,21 +96,18 @@ export function IdentitySection() {
               ))}
             </div>
           </Specimen>
-          <Specimen label="Favicon (fundo institucional, cantos de 7/32)">
-            <div className="flex items-end gap-5">
+          <Specimen label="Sobre o azul-noite e monocromático" frame="inverse">
+            <div className="flex flex-wrap items-end gap-6">
               {[48, 32, 16].map((size) => (
-                <svg
+                <BrandSymbol
                   key={size}
-                  viewBox="0 0 32 32"
-                  width={size}
-                  height={size}
-                  role="img"
-                  aria-label={`Favicon em ${String(size)} px`}
-                >
-                  <rect width="32" height="32" rx="7" className="fill-inverse" />
-                  <BrandSymbolShapesReverse />
-                </svg>
+                  label={`Símbolo sobre fundo escuro em ${String(size)} px`}
+                  className={size === 48 ? 'size-12' : size === 32 ? 'size-8' : 'size-4'}
+                />
               ))}
+              <span className="text-ink">
+                <BrandSymbol tone="mono" label="Símbolo monocromático" className="size-8" />
+              </span>
             </div>
           </Specimen>
           <Specimen label="Wordmark isolado" className="lg:col-span-2">
@@ -120,7 +116,7 @@ export function IdentitySection() {
         </div>
         <ul className="mt-5 grid gap-x-8 gap-y-2 text-sm text-ink-muted md:grid-cols-3">
           <li>
-            <span className="font-medium text-ink">Área de proteção:</span> a altura do ponto em
+            <span className="font-medium text-ink">Área de proteção:</span> um quarto do ladrilho em
             todos os lados.
           </li>
           <li>
@@ -142,7 +138,7 @@ export function IdentitySection() {
           {glyphs.map((glyph) => (
             <li
               key={glyph.status}
-              className="flex items-center gap-3 rounded-md border border-line bg-surface px-4 py-3"
+              className="flex items-center gap-3 rounded-lg bg-surface px-4 py-3 shadow-raised ring-1 ring-line/70"
             >
               <StatusGlyph status={glyph.status} className="size-4" />
               <span className="flex flex-col">
@@ -170,22 +166,5 @@ export function IdentitySection() {
         </Specimen>
       </SubSection>
     </GallerySection>
-  )
-}
-
-/** Formas do símbolo na versão reversa, para compor o favicon dentro de outro SVG. */
-function BrandSymbolShapesReverse() {
-  return (
-    <>
-      <path
-        d={SYMBOL_STROKE_PATH}
-        fill="none"
-        className="stroke-ink-inverse"
-        strokeWidth={SYMBOL_STROKE_WIDTH}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx={SYMBOL_DOT.cx} cy={SYMBOL_DOT.cy} r={SYMBOL_DOT.r} className="fill-accent" />
-    </>
   )
 }

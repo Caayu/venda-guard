@@ -1,14 +1,23 @@
 @import 'tailwindcss';
 
 /*
- * VendaGuard — tokens de design ("Commerce Observatory").
+ * VendaGuard — tokens de design ("Fluxo protegido", v0.3.1).
+ *
+ * A venda é um fluxo de luz que atravessa a jornada de compra (o gradiente aurora); o
+ * VendaGuard é o instrumento que vigia esse fluxo. Fundos claros e frios, tinta azul-noite,
+ * um único acento índigo para ações e um visor noturno para o estado do monitoramento.
  *
  * Camadas:
  *   1. Primitivas (`--vg-*`): a paleta bruta. Nunca usadas diretamente nos componentes.
- *   2. Movimento e camadas (`--duration-*`, `--z-*`), fora dos namespaces do Tailwind.
+ *   2. Movimento, camadas e gradientes (`--duration-*`, `--z-*`, `--gradient-*`).
  *   3. Semânticas (`--color-*`, `--shadow-*`, `--radius-*`…) declaradas em `@theme`: viram
- *      utilitários (`bg-surface`, `text-ink-muted`) e são referenciadas por `var()`. Um tema
- *      escuro futuro redefine somente esta camada (ex.: `:root[data-theme='dark'] { … }`).
+ *      utilitários (`bg-surface`, `text-ink-muted`) e são referenciadas por `var()`.
+ *   4. Contexto inverso (`[data-surface='inverse']`): dentro do azul-noite, os mesmos nomes
+ *      semânticos apontam para variantes claras. Um componente funciona nos dois contextos
+ *      sem saber onde está (ex.: a jornada dentro do visor de estado).
+ *
+ * As cores de estado (verde, âmbar, rosa-vermelho) ficam fora do gradiente de marca: a marca
+ * nunca é confundida com um resultado de verificação.
  *
  * A paleta padrão do Tailwind é removida (`--color-*: initial`): só existem as cores daqui.
  * Referência completa: DESIGN.md.
@@ -16,41 +25,66 @@
 
 /* ─── 1. Primitivas ─────────────────────────────────────────────────────── */
 :root {
-  /* Neutros com leve subtom verde, derivados de #F7F8F4 e #202725. */
+  /* Neutros frios ("névoa") e ardósia. */
   --vg-white: #ffffff;
-  --vg-paper-50: #f7f8f4;
-  --vg-paper-100: #eef1eb;
-  --vg-paper-200: #e3e8e2;
-  --vg-paper-300: #d8dfda;
-  --vg-paper-500: #7f8a85;
-  --vg-paper-700: #56615c;
-  --vg-paper-900: #202725;
+  --vg-mist-50: #f5f7fb;
+  --vg-mist-100: #edf1f7;
+  --vg-mist-200: #e3e8f1;
+  --vg-mist-300: #d9dfea;
+  --vg-slate-500: #7d88a6;
+  --vg-slate-600: #5a6687;
 
-  /* Verde institucional e destaque. */
-  --vg-forest-950: #0f2d27;
-  --vg-forest-900: #173e37;
-  --vg-forest-800: #1f5047;
-  --vg-mint-300: #b6edc8;
-  --vg-mint-100: #e2f5e8;
+  /* Azul-noite: tinta principal e visor de estado. */
+  --vg-ice-50: #f4f6ff;
+  --vg-midnight-200: #aab4d4;
+  --vg-midnight-400: #5d6a96;
+  --vg-midnight-700: #26315a;
+  --vg-midnight-800: #131f45;
+  --vg-midnight-900: #0b1533;
+  --vg-midnight-950: #070e24;
+
+  /* Índigo: o acento de ação. */
+  --vg-indigo-100: #eceaff;
+  --vg-indigo-300: #a99dff;
+  --vg-indigo-600: #4c3cf2;
+  --vg-indigo-700: #3a2bd6;
+
+  /* Aurora: paradas do gradiente de marca (somente em gradientes e ilustrações). */
+  --vg-aurora-cyan: #22c3ee;
+  --vg-aurora-azure: #4d7cff;
+  --vg-aurora-indigo: #6a4cf5;
+  --vg-aurora-violet: #b15cf0;
+  --vg-aurora-orchid: #ec7bc8;
 
   /* Estados. Cada um tem tinta (texto), fundo suave e marca (indicador ≥ 3:1). */
-  --vg-green-700: #1b6544;
-  --vg-green-500: #2c8a5c;
-  --vg-green-100: #e3f2e8;
-  --vg-amber-800: #7a4b00;
-  --vg-amber-600: #a86a00;
-  --vg-amber-100: #faefd7;
-  --vg-red-700: #a11f2a;
-  --vg-red-600: #c42f3a;
-  --vg-red-100: #fbe7e6;
-  --vg-indigo-700: #45507a;
-  --vg-indigo-500: #67719a;
-  --vg-indigo-100: #ebedf5;
+  --vg-green-700: #067a55;
+  --vg-green-600: #0e9a6a;
+  --vg-green-50: #e3f7ef;
+  --vg-amber-800: #8a4b00;
+  --vg-amber-600: #c27800;
+  --vg-amber-50: #fff3dc;
+  --vg-rose-700: #c0193f;
+  --vg-rose-600: #e11d48;
+  --vg-rose-50: #ffe8ee;
+  --vg-steel-700: #4b5880;
+  --vg-steel-500: #7682a8;
+  --vg-steel-50: #eef0f8;
 
-  /* Séries de dados adicionais. */
-  --vg-teal-600: #2f7c86;
-  --vg-ochre-600: #a0661b;
-  --vg-plum-600: #7a4e8c;
+  /* Estados sobre o azul-noite (contexto inverso): tintas claras e fundos opacos
+     equivalentes a ~16% da tinta sobre #0B1533. */
+  --vg-green-300: #4ddba3;
+  --vg-amber-300: #ffc35a;
+  --vg-rose-300: #ff7d96;
+  --vg-steel-200: #b9c1e6;
+  --vg-midnight-tint-green: #163545;
+  --vg-midnight-tint-amber: #323139;
+  --vg-midnight-tint-rose: #322643;
+  --vg-midnight-tint-steel: #273050;
+
+  /* Séries de dados. */
+  --vg-cyan-700: #0e8fb5;
+  --vg-violet-600: #9b4fe0;
+  --vg-orchid-700: #c2408f;
 }
 
 /* ─── 2. Variáveis sem namespace do Tailwind ──────────────────────────── */
@@ -68,6 +102,24 @@
   --z-dropdown: 40;
   --z-modal: 60;
   --z-tooltip: 70;
+
+  /* Gradientes com propósito:
+     - aurora: o fluxo da venda. Faixas de composição, marca, ilustrações.
+     - flow: o trecho da jornada que a verificação percorreu (e barras de progresso). */
+  --gradient-aurora: linear-gradient(
+    100deg,
+    var(--vg-aurora-cyan) 0%,
+    var(--vg-aurora-azure) 26%,
+    var(--vg-aurora-indigo) 50%,
+    var(--vg-aurora-violet) 76%,
+    var(--vg-aurora-orchid) 100%
+  );
+  --gradient-flow: linear-gradient(
+    90deg,
+    var(--vg-aurora-cyan),
+    var(--vg-aurora-azure) 45%,
+    var(--vg-aurora-indigo)
+  );
 }
 
 /* ─── 3. Semânticas (tema claro) → utilitários do Tailwind ──────────────── */
@@ -81,90 +133,114 @@
   --text-*: initial;
 
   /* Fundos e superfícies */
-  --color-canvas: var(--vg-paper-50);
+  --color-canvas: var(--vg-mist-50);
   --color-surface: var(--vg-white);
-  --color-sunken: var(--vg-paper-100);
-  --color-hover: var(--vg-paper-200);
-  --color-inverse: var(--vg-forest-900);
-  --color-scrim: rgb(15 45 39 / 0.48);
+  --color-sunken: var(--vg-mist-100);
+  --color-hover: var(--vg-mist-200);
+  --color-inverse: var(--vg-midnight-900);
+  --color-scrim: rgb(11 21 51 / 0.46);
 
   /* Texto */
-  --color-ink: var(--vg-paper-900);
-  --color-ink-muted: var(--vg-paper-700);
-  --color-ink-inverse: var(--vg-paper-50);
-  --color-ink-link: var(--vg-forest-900);
+  --color-ink: var(--vg-midnight-900);
+  --color-ink-muted: var(--vg-slate-600);
+  --color-ink-inverse: var(--vg-ice-50);
+  --color-ink-link: var(--vg-indigo-600);
 
   /* Bordas: `line` é estrutural; `line-strong` delimita controles (≥ 3:1). */
-  --color-line: var(--vg-paper-300);
-  --color-line-strong: var(--vg-paper-500);
+  --color-line: var(--vg-mist-300);
+  --color-line-strong: var(--vg-slate-500);
 
   /* Ações */
-  --color-action: var(--vg-forest-900);
-  --color-action-hover: var(--vg-forest-950);
-  --color-on-action: var(--vg-paper-50);
-  --color-accent: var(--vg-mint-300);
-  --color-accent-soft: var(--vg-mint-100);
-  --color-on-accent: var(--vg-forest-900);
+  --color-action: var(--vg-midnight-900);
+  --color-action-hover: var(--vg-midnight-800);
+  --color-on-action: var(--vg-white);
+  --color-accent: var(--vg-indigo-300);
+  --color-accent-soft: var(--vg-indigo-100);
+  --color-on-accent: var(--vg-indigo-700);
 
   /* Estados */
   --color-success-ink: var(--vg-green-700);
-  --color-success-mark: var(--vg-green-500);
-  --color-success-soft: var(--vg-green-100);
+  --color-success-mark: var(--vg-green-600);
+  --color-success-soft: var(--vg-green-50);
   --color-warning-ink: var(--vg-amber-800);
   --color-warning-mark: var(--vg-amber-600);
-  --color-warning-soft: var(--vg-amber-100);
-  --color-danger-ink: var(--vg-red-700);
-  --color-danger-mark: var(--vg-red-600);
-  --color-danger-soft: var(--vg-red-100);
-  --color-inconclusive-ink: var(--vg-indigo-700);
-  --color-inconclusive-mark: var(--vg-indigo-500);
-  --color-inconclusive-soft: var(--vg-indigo-100);
+  --color-warning-soft: var(--vg-amber-50);
+  --color-danger-ink: var(--vg-rose-700);
+  --color-danger-mark: var(--vg-rose-600);
+  --color-danger-soft: var(--vg-rose-50);
+  --color-inconclusive-ink: var(--vg-steel-700);
+  --color-inconclusive-mark: var(--vg-steel-500);
+  --color-inconclusive-soft: var(--vg-steel-50);
 
-  /* Foco: anel de 2 px, deslocado 2 px. Em superfícies `inverse`, usa o destaque. */
-  --color-focus: var(--vg-forest-900);
-  --color-focus-inverse: var(--vg-mint-300);
+  /* Foco: anel de 2 px, deslocado 2 px. Em superfícies `inverse`, índigo claro. */
+  --color-focus: var(--vg-indigo-600);
+  --color-focus-inverse: var(--vg-indigo-300);
 
   /* Visualização de dados: séries categóricas, sempre ≥ 3:1 sobre a superfície. */
-  --color-chart-1: var(--vg-forest-900);
-  --color-chart-2: var(--vg-teal-600);
-  --color-chart-3: var(--vg-ochre-600);
-  --color-chart-4: var(--vg-plum-600);
-  --color-chart-5: var(--vg-paper-700);
-  --color-chart-grid: var(--vg-paper-300);
+  --color-chart-1: var(--vg-indigo-600);
+  --color-chart-2: var(--vg-cyan-700);
+  --color-chart-3: var(--vg-violet-600);
+  --color-chart-4: var(--vg-orchid-700);
+  --color-chart-5: var(--vg-slate-600);
+  --color-chart-grid: var(--vg-mist-300);
 
-  /* Elevação: sombras curtas, tingidas de verde. */
-  --shadow-raised: 0 1px 0 rgb(23 62 55 / 0.04), 0 1px 2px rgb(23 62 55 / 0.06);
-  /* Aresta inferior das ações sólidas: peso físico sem gradiente. */
-  --shadow-edge: inset 0 -1px 0 rgb(0 0 0 / 0.25);
-  --shadow-overlay: 0 12px 32px -8px rgb(23 62 55 / 0.2), 0 2px 6px rgb(23 62 55 / 0.08);
+  /* Elevação: sombras frias, em camadas, tingidas de azul-noite. */
+  --shadow-control: 0 1px 2px rgb(11 21 51 / 0.08);
+  --shadow-raised:
+    0 1px 1px rgb(11 21 51 / 0.04), 0 2px 6px -1px rgb(11 21 51 / 0.06),
+    0 14px 28px -14px rgb(11 21 51 / 0.14);
+  /* Janelas de produto e cartões que flutuam sobre outras camadas. */
+  --shadow-floating:
+    0 2px 4px rgb(11 21 51 / 0.04), 0 24px 48px -16px rgb(11 21 51 / 0.24),
+    0 48px 96px -32px rgb(11 21 51 / 0.22);
+  --shadow-overlay: 0 20px 40px -12px rgb(11 21 51 / 0.26), 0 4px 10px rgb(11 21 51 / 0.08);
+  /* Ação primária (azul-noite): aresta luminosa e um brilho curto de índigo por baixo. */
+  --shadow-action:
+    inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(11 21 51 / 0.16), 0 6px 14px -6px rgb(76 60 242 / 0.55);
+  /* Aresta das ações sólidas: brilho no topo, peso na base. */
+  --shadow-edge: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -1px 0 rgb(0 0 0 / 0.2);
+  /* Halo de foco dos campos, além do contorno. */
+  --shadow-focus: 0 0 0 4px rgb(76 60 242 / 0.16);
 
-  /* Tipografia — escala de razão ~1,2 a partir de 15 px. */
+  /* Tipografia — escala de razão ~1,2 a partir de 15 px. O espaçamento entre letras faz
+     parte do tamanho: abre levemente o texto pequeno e fecha os títulos à medida que crescem.
+     Nenhum componente define tracking próprio. */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
-  --text-sm: 0.8125rem;
+  --text-xs--letter-spacing: 0.01em;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.25rem;
+  --text-sm--letter-spacing: 0.003em;
   --text-base: 0.9375rem;
   --text-base--line-height: 1.5rem;
   --text-md: 1.0625rem;
   --text-md--line-height: 1.625rem;
   --text-lg: 1.25rem;
   --text-lg--line-height: 1.75rem;
+  --text-lg--letter-spacing: -0.01em;
   --text-xl: 1.5rem;
   --text-xl--line-height: 1.875rem;
+  --text-xl--letter-spacing: -0.015em;
   --text-2xl: 1.875rem;
   --text-2xl--line-height: 2.25rem;
+  --text-2xl--letter-spacing: -0.02em;
   --text-3xl: 2.375rem;
   --text-3xl--line-height: 2.625rem;
+  --text-3xl--letter-spacing: -0.028em;
   --text-4xl: 3rem;
   --text-4xl--line-height: 3.125rem;
+  --text-4xl--letter-spacing: -0.034em;
   --text-5xl: 4rem;
-  --text-5xl--line-height: 4rem;
+  --text-5xl--line-height: 4.125rem;
+  --text-5xl--letter-spacing: -0.04em;
 
-  /* Raios: proporcionais à hierarquia, nunca exagerados. */
-  --radius-xs: 3px;
-  --radius-sm: 5px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Raios: crescem com a hierarquia do elemento. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
   /* Curvas de movimento */
@@ -172,8 +248,64 @@
   --ease-enter: cubic-bezier(0, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
-  /* Mínimo de 1/4 da coluna em grids; breakpoint extra para telas muito largas. */
+  /* Entrada e saída de sobreposições (menus, tooltips). A saída é mais curta que a entrada:
+     o que some não deve atrasar a próxima ação. */
+  --animate-pop-in: vg-pop-in var(--duration-fast) var(--ease-enter);
+  --animate-pop-out: vg-pop-out var(--duration-instant) var(--ease-exit) forwards;
+  --animate-fade-in: vg-fade-in var(--duration-fast) var(--ease-enter);
+
+  @keyframes vg-pop-in {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+      scale: 0.98;
+    }
+  }
+  @keyframes vg-pop-out {
+    to {
+      opacity: 0;
+      translate: 0 -2px;
+      scale: 0.99;
+    }
+  }
+  @keyframes vg-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Breakpoint extra para telas muito largas. */
   --breakpoint-3xl: 120rem;
+}
+
+/* ─── 4. Contexto inverso ─────────────────────────────────────────────── */
+/* Superfícies no azul-noite (`data-surface="inverse"`): visor de estado, faixas de marca.
+   Pares de contraste verificados em palette.ts (`inverseContrastPairs`). */
+[data-surface='inverse'] {
+  --color-surface: var(--vg-midnight-900);
+  --color-sunken: var(--vg-midnight-950);
+  --color-hover: var(--vg-midnight-800);
+  --color-ink: var(--vg-ice-50);
+  --color-ink-muted: var(--vg-midnight-200);
+  --color-ink-link: var(--vg-indigo-300);
+  --color-line: var(--vg-midnight-700);
+  --color-line-strong: var(--vg-midnight-400);
+  --color-action: var(--vg-indigo-300);
+  --color-action-hover: var(--vg-indigo-100);
+  --color-on-action: var(--vg-midnight-900);
+  --color-focus: var(--vg-indigo-300);
+  --color-success-ink: var(--vg-green-300);
+  --color-success-mark: var(--vg-green-300);
+  --color-success-soft: var(--vg-midnight-tint-green);
+  --color-warning-ink: var(--vg-amber-300);
+  --color-warning-mark: var(--vg-amber-300);
+  --color-warning-soft: var(--vg-midnight-tint-amber);
+  --color-danger-ink: var(--vg-rose-300);
+  --color-danger-mark: var(--vg-rose-300);
+  --color-danger-soft: var(--vg-midnight-tint-rose);
+  --color-inconclusive-ink: var(--vg-steel-200);
+  --color-inconclusive-mark: var(--vg-steel-200);
+  --color-inconclusive-soft: var(--vg-midnight-tint-steel);
 }
 
 @theme inline {
@@ -213,8 +345,8 @@
   }
 
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
   }
 
   /* Foco visível único para toda a interface; nunca removido sem substituto. */
@@ -243,13 +375,85 @@
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
+    *::after,
+    ::backdrop {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* Gradiente de marca como fundo (faixas de composição, ladrilho do símbolo). */
+@utility bg-aurora {
+  background-image: var(--gradient-aurora);
+}
+
+/* Trecho percorrido da jornada e barras de progresso. */
+@utility bg-flow {
+  background-image: var(--gradient-flow);
+}
+
+/* Faixa aurora das composições: o gradiente de marca sob uma malha de pontos — as
+   verificações que o VendaGuard faz o tempo todo — com bordas que se dissolvem. Sempre
+   decorativa (aria-hidden), sempre atrás do conteúdo. */
+@utility aurora-ribbon {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.42) 1.1px, transparent 1.6px),
+    var(--gradient-aurora);
+  background-size:
+    14px 14px,
+    100% 100%;
+  mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+}
+
+/* O mesmo fluxo na vertical (jornada em telas estreitas). */
+@utility bg-flow-y {
+  background-image: linear-gradient(
+    180deg,
+    var(--vg-aurora-cyan),
+    var(--vg-aurora-azure) 45%,
+    var(--vg-aurora-indigo)
+  );
+}
+
+/* Visor de estado: azul-noite com brilho do gradiente e grade fina de instrumento. */
+@utility bg-observatory {
+  background-color: var(--color-inverse);
+  background-image:
+    radial-gradient(60% 90% at 88% 0%, rgb(106 76 245 / 0.34), transparent 70%),
+    radial-gradient(50% 80% at 0% 100%, rgb(34 195 238 / 0.16), transparent 70%),
+    linear-gradient(rgb(170 180 212 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(170 180 212 / 0.06) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    24px 24px,
+    24px 24px;
+}
+
+/* Guias verticais tracejadas da grade de página (contexto editorial, decorativas). */
+@utility bg-guides {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-line) 0 4px,
+    transparent 4px 8px
+  );
+  background-size: 1px 100%;
+  background-repeat: no-repeat;
+}
+
+/* Esmaecimento nas bordas de uma lista rolável na horizontal (abas): indica conteúdo fora
+   da área visível. As larguras vêm de --fade-start/--fade-end, ligadas pelo componente. */
+@utility scroll-fade-x {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-start, 0px),
+    black calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
 }
 
 /* Padrão hachurado do estado inconclusivo: distingue-o sem depender da cor. */

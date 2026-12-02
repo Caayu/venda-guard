@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light',
   // Igual a --color-canvas (metadata não aceita variáveis CSS).
-  themeColor: '#f7f8f4',
+  themeColor: '#f5f7fb',
 }
 
 const fontVariables = `${funnelDisplay.variable} ${funnelSans.variable} ${redHatMono.variable}`
