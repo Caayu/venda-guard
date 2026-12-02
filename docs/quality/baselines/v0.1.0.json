@@ -60,16 +60,23 @@
     "dependencies": 727
   },
   "infrastructure": {
-    "note": "Conectividade real via DATABASE_URL e REDIS_URL do ambiente no momento da medição. `validated` só é verdadeiro quando os dois serviços respondem a escrita e leitura.",
+    "note": "Conectividade real via DATABASE_URL e REDIS_URL. Bloco atualizado em 2026-12-02 após a instalação nativa de PostgreSQL 18 e Memurai; as demais métricas deste arquivo não foram remedidas (nenhum arquivo de frontend foi alterado).",
+    "measuredAt": "2026-12-02T00:47:19.680Z",
     "command": "pnpm infra:check",
-    "validated": false,
-    "exitCode": 1,
+    "validated": true,
+    "exitCode": 0,
     "output": [
-      "[FALHA] PostgreSQL (DATABASE_URL)",
-      "  - Error: connect ECONNREFUSED 127.0.0.1:5432",
-      "[FALHA] Redis (REDIS_URL)",
-      "  - Error: connect ECONNREFUSED 127.0.0.1:6379",
-      "Infraestrutura NÃO validada: PostgreSQL (DATABASE_URL), Redis (REDIS_URL)."
+      "[OK] PostgreSQL (DATABASE_URL)",
+      "  - versão: PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit",
+      "  - escrita e leitura: confirmadas",
+      "  - limpeza dos registros de teste: confirmada",
+      "[OK] Redis (REDIS_URL)",
+      "  - versão (API): 7.2.5",
+      "  - escrita e leitura: confirmadas",
+      "  - limpeza dos registros de teste: confirmada",
+      "  - operações exigidas por filas (BullMQ): 12 de 12 — EVAL (Lua com cjson e cmsgpack), SCRIPT LOAD + EVALSHA, HMGET, ZRANGEBYSCORE, BZPOPMIN, MULTI/EXEC, LMOVE, BLMOVE, XLEN, XREAD, XTRIM, CLIENT SETNAME",
+      "  - maxmemory-policy: noeviction",
+      "Infraestrutura acessível."
     ]
   },
   "lighthouse": {
@@ -78,7 +85,11 @@
     "mode": "CLI, Chrome headless (--headless=new), perfil temporário limpo a cada execução",
     "target": "build de produção (next start) em 127.0.0.1",
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
-    "benchmarkIndexPerRun": [3630, 3638, 3652.5],
+    "benchmarkIndexPerRun": [
+      3630,
+      3638,
+      3652.5
+    ],
     "formFactor": "mobile",
     "throttlingMethod": "simulate",
     "throttling": {
@@ -98,43 +109,83 @@
     },
     "results": {
       "performance": {
-        "runs": [100, 100, 100],
+        "runs": [
+          100,
+          100,
+          100
+        ],
         "median": 100
       },
       "accessibility": {
-        "runs": [100, 100, 100],
+        "runs": [
+          100,
+          100,
+          100
+        ],
         "median": 100
       },
       "bestPractices": {
-        "runs": [100, 100, 100],
+        "runs": [
+          100,
+          100,
+          100
+        ],
         "median": 100
       },
       "seo": {
-        "runs": [100, 100, 100],
+        "runs": [
+          100,
+          100,
+          100
+        ],
         "median": 100
       },
       "firstContentfulPaintMs": {
-        "runs": [765, 764, 763],
+        "runs": [
+          765,
+          764,
+          763
+        ],
         "median": 764
       },
       "largestContentfulPaintMs": {
-        "runs": [765, 764, 763],
+        "runs": [
+          765,
+          764,
+          763
+        ],
         "median": 764
       },
       "totalBlockingTimeMs": {
-        "runs": [40, 41, 36],
+        "runs": [
+          40,
+          41,
+          36
+        ],
         "median": 40
       },
       "cumulativeLayoutShift": {
-        "runs": [0, 0, 0],
+        "runs": [
+          0,
+          0,
+          0
+        ],
         "median": 0
       },
       "speedIndexMs": {
-        "runs": [848, 845, 822],
+        "runs": [
+          848,
+          845,
+          822
+        ],
         "median": 845
       },
       "consoleErrors": {
-        "runs": [0, 0, 0],
+        "runs": [
+          0,
+          0,
+          0
+        ],
         "median": 0
       }
     }
@@ -200,5 +251,33 @@
   "screenshots": {
     "browserVersion": "159.0.8154.6",
     "consoleIssues": []
+  },
+  "continuousIntegration": {
+    "note": "Execução remota do GitHub Actions sobre o commit c825eb1 (Ubuntu 24.04).",
+    "runUrl": "https://github.com/Caayu/venda-guard/actions/runs/46777251456",
+    "jobs": {
+      "quality": "success",
+      "infra": "failure — container Redis \"unhealthy\" (health check usava `grep --quiet`, inexistente no BusyBox); PostgreSQL ficou saudável"
+    },
+    "linuxTests": {
+      "unitAndIntegration": {
+        "total": 64,
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0
+      },
+      "e2e": {
+        "total": 24,
+        "passed": 24,
+        "failed": 0
+      }
+    },
+    "linuxCoverage": {
+      "linesPct": 98.79,
+      "statementsPct": 97.75,
+      "functionsPct": 96.55,
+      "branchesPct": 96.96
+    },
+    "sigtermTestOnLinux": "executado e aprovado (0 testes ignorados)"
   }
 }

@@ -80,9 +80,10 @@ da Etapa 07.
 
 - Sem autenticação, autorização, rate limiting ou proteção contra CSRF — não há o que proteger ainda.
 - Sem readiness: o orquestrador não tem como saber se banco e Redis estão acessíveis.
-- PostgreSQL nativo e Redis **não foram validados localmente** (não instalados na máquina de
-  desenvolvimento). Apenas o Prisma Postgres Local teve a conectividade comprovada. Ver
-  `IMPLEMENTATION_STATUS.md`.
+- PostgreSQL 18 nativo e Memurai foram validados localmente, ambos restritos a loopback. O
+  `compose.yaml` só é exercitado pela CI. Ver `IMPLEMENTATION_STATUS.md`.
+- No PostgreSQL nativo, o papel da aplicação não é superusuário e não pode criar bancos nem
+  papéis. A senha do superusuário fica fora do repositório (`%APPDATA%\postgresql\pgpass.conf`).
 - O Prisma Postgres Local (`pnpm db:local`) abre um servidor HTTP auxiliar na porta 51213 em
   todas as interfaces, sem HTTPS e com credenciais fixas (`postgres`/`postgres`). É ferramenta
   de desenvolvimento: usar somente em redes confiáveis e nunca expor.

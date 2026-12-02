@@ -51,12 +51,26 @@ pnpm infra:check   # conecta de verdade, grava, lê e confere versões; sai com 
 | Prisma Postgres Local (PGlite)       | Desenvolvimento e testes isolados                 | `postgres://postgres:postgres@localhost:51214/template1?sslmode=disable` |
 | Docker Compose                       | CI e quem preferir containers                     | igual à opção nativa                                                     |
 
-**Nativo no Windows** (o instalador pede elevação e uma senha para o superusuário `postgres`):
+**Nativo no Windows** (o instalador pede elevação e uma senha para o superusuário `postgres`).
+Procedimento validado nesta base com o instalador oficial 18.7-2:
 
 ```powershell
 winget install --id PostgreSQL.PostgreSQL.18
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE ROLE vendaguard LOGIN PASSWORD 'vendaguard_dev_only'" -c "CREATE DATABASE vendaguard OWNER vendaguard"
+
+# Papel sem privilégios administrativos, dono apenas do próprio banco.
+# Troque <senha> por uma senha sua e use a mesma em DATABASE_URL no .env (nunca versionado).
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -d postgres `
+  -c "ALTER SYSTEM SET listen_addresses = 'localhost'" `
+  -c "CREATE ROLE vendaguard LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '<senha>'" `
+  -c "CREATE DATABASE vendaguard OWNER vendaguard" `
+  -c "REVOKE ALL ON DATABASE vendaguard FROM PUBLIC"
+
+# Aplica o listen_addresses (PowerShell como administrador):
+Restart-Service postgresql-x64-18
 ```
+
+O instalador deixa o servidor escutando em todas as interfaces; o `ALTER SYSTEM` acima o restringe
+a loopback. O `pg_hba.conf` padrão já aceita somente `127.0.0.1` e `::1`, com `scram-sha-256`.
 
 **Prisma Postgres Local** — sem instalação, roda dentro do Node.js:
 
@@ -84,7 +98,8 @@ Limitações que impedem seu uso como banco de referência:
 ```powershell
 # Memurai Developer: gratuito para desenvolvimento, instala como serviço do Windows.
 # A edição Developer encerra após 10 dias de execução contínua; basta reiniciar o serviço.
-winget install --id Memurai.MemuraiDeveloper
+# Por padrão escuta somente em 127.0.0.1. ADD_FIREWALL_RULE=0 evita abrir a porta no firewall.
+winget install --id Memurai.MemuraiDeveloper --custom "ADD_FIREWALL_RULE=0"
 
 # ou Redis dentro do WSL (exige uma distribuição instalada):
 wsl --install -d Ubuntu

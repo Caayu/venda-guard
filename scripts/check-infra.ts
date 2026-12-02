@@ -60,19 +60,31 @@ async function checkPostgres(url: string | undefined): Promise<CheckResult> {
     const versionNum = await client.query("SELECT current_setting('server_version_num') AS value")
     const major = Math.floor(Number(firstValue(versionNum.rows)) / 10_000)
 
-    // Escrita e leitura reais dentro de uma transação descartada.
-    await client.query('BEGIN')
-    await client.query(
-      'CREATE TEMPORARY TABLE vendaguard_infra_check (value integer) ON COMMIT DROP',
-    )
-    await client.query('INSERT INTO vendaguard_infra_check (value) VALUES ($1)', [42])
-    const roundTrip = await client.query('SELECT value::text AS value FROM vendaguard_infra_check')
-    await client.query('ROLLBACK')
-    if (firstValue(roundTrip.rows) !== '42') {
-      throw new Error('a leitura não devolveu o valor gravado')
+    // Escrita confirmada (COMMIT), leitura e limpeza reais em uma tabela de teste.
+    const table = `vendaguard_infra_check_${String(process.pid)}`
+    await client.query(`DROP TABLE IF EXISTS ${table}`)
+    await client.query(`CREATE TABLE ${table} (value integer NOT NULL)`)
+    try {
+      await client.query('BEGIN')
+      await client.query(`INSERT INTO ${table} (value) VALUES ($1)`, [42])
+      await client.query('COMMIT')
+      const roundTrip = await client.query(`SELECT value::text AS value FROM ${table}`)
+      if (firstValue(roundTrip.rows) !== '42') {
+        throw new Error('a leitura não devolveu o valor gravado')
+      }
+    } finally {
+      await client.query(`DROP TABLE IF EXISTS ${table}`)
+    }
+    const leftover = await client.query('SELECT to_regclass($1)::text AS value', [table])
+    if (!z.object({ value: z.null() }).safeParse(leftover.rows[0]).success) {
+      throw new Error('a tabela de teste não foi removida')
     }
 
-    const details = [`versão: ${versionText}`, 'escrita e leitura: confirmadas']
+    const details = [
+      `versão: ${versionText}`,
+      'escrita e leitura: confirmadas',
+      'limpeza dos registros de teste: confirmada',
+    ]
     // PGlite é PostgreSQL compilado para WebAssembly (Prisma Postgres Local).
     const isPglite = /emscripten|wasm|emcc/i.test(versionText)
 
@@ -94,6 +106,109 @@ async function checkPostgres(url: string | undefined): Promise<CheckResult> {
     return { service, status: 'FALHA', details: [describeError(error)] }
   } finally {
     await client.end().catch(() => undefined)
+  }
+}
+
+/**
+ * Exercita, com comandos reais, as famílias de operações que o BullMQ utiliza
+ * (Etapa 11): scripts Lua com cjson/cmsgpack, EVALSHA, transações, listas com
+ * movimentação bloqueante, sorted sets, streams e hashes. Serve para comprovar
+ * que servidores compatíveis (ex.: Memurai) implementam o que as filas exigem.
+ * Não substitui os testes de integração do próprio BullMQ quando ele for adotado.
+ */
+async function checkQueueOperations(
+  redis: Redis,
+  prefix: string,
+): Promise<{ ok: boolean; details: string[] }> {
+  const keys = {
+    job: `${prefix}:job`,
+    wait: `${prefix}:wait`,
+    active: `${prefix}:active`,
+    delayed: `${prefix}:delayed`,
+    events: `${prefix}:events`,
+    counter: `${prefix}:id`,
+  }
+  const allKeys = Object.values(keys)
+  const passed: string[] = []
+  let current = ''
+
+  const step = async (name: string, run: () => Promise<unknown>, expected: unknown) => {
+    current = name
+    const actual = await run()
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+      throw new Error(`resultado inesperado: ${JSON.stringify(actual)}`)
+    }
+    passed.push(name)
+  }
+
+  const addJobScript = `
+    local data = cmsgpack.unpack(cmsgpack.pack({ ARGV[1], tonumber(ARGV[2]) }))
+    local id = redis.call('INCR', KEYS[4])
+    redis.call('HSET', KEYS[1], 'name', data[1], 'id', id)
+    redis.call('ZADD', KEYS[2], data[2], 'job-' .. id)
+    redis.call('XADD', KEYS[3], 'MAXLEN', '~', 100, '*', 'event', 'added', 'jobId', id)
+    return cjson.encode({ id = id, name = data[1] })`
+
+  try {
+    await redis.del(...allKeys)
+
+    await step(
+      'EVAL (Lua com cjson e cmsgpack)',
+      () =>
+        redis.eval(
+          addJobScript,
+          4,
+          keys.job,
+          keys.delayed,
+          keys.events,
+          keys.counter,
+          'verificar-loja',
+          '1000',
+        ),
+      '{"id":1,"name":"verificar-loja"}',
+    )
+    const sha = z.string().parse(await redis.script('LOAD', "return redis.call('ZCARD', KEYS[1])"))
+    await step('SCRIPT LOAD + EVALSHA', () => redis.evalsha(sha, 1, keys.delayed), 1)
+    await step('HMGET', () => redis.hmget(keys.job, 'name', 'id'), ['verificar-loja', '1'])
+    await step('ZRANGEBYSCORE', () => redis.zrangebyscore(keys.delayed, 0, 2000, 'LIMIT', 0, 10), [
+      'job-1',
+    ])
+    await step('BZPOPMIN', () => redis.bzpopmin(keys.delayed, 1), [keys.delayed, 'job-1', '1000'])
+    await step(
+      'MULTI/EXEC',
+      async () =>
+        (await redis.multi().lpush(keys.wait, 'job-1').llen(keys.wait).exec())?.map(
+          ([, value]) => value,
+        ),
+      [1, 1],
+    )
+    await step('LMOVE', () => redis.lmove(keys.wait, keys.active, 'RIGHT', 'LEFT'), 'job-1')
+    await step('BLMOVE', () => redis.blmove(keys.active, keys.wait, 'RIGHT', 'LEFT', 1), 'job-1')
+    await step('XLEN', () => redis.xlen(keys.events), 1)
+    await step(
+      'XREAD',
+      async () => (await redis.xread('COUNT', 10, 'STREAMS', keys.events, '0'))?.[0]?.[1][0]?.[1],
+      ['event', 'added', 'jobId', '1'],
+    )
+    await step('XTRIM', () => redis.xtrim(keys.events, 'MAXLEN', 0), 1)
+    await step('CLIENT SETNAME', () => redis.client('SETNAME', 'vendaguard-infra-check'), 'OK')
+
+    current = 'limpeza'
+    await redis.del(...allKeys)
+    if ((await redis.exists(...allKeys)) !== 0) throw new Error('chaves de teste remanescentes')
+
+    return {
+      ok: true,
+      details: [
+        `operações exigidas por filas (BullMQ): ${String(passed.length)} de ${String(passed.length)} — ${passed.join(', ')}`,
+      ],
+    }
+  } catch (error) {
+    await redis.del(...allKeys).catch(() => undefined)
+    return {
+      ok: false,
+      details: [`operação exigida por filas falhou em "${current}": ${describeError(error)}`],
+    }
   }
 }
 
@@ -134,9 +249,18 @@ async function checkRedis(url: string | undefined): Promise<CheckResult> {
     const value = await redis.get(key)
     await redis.del(key)
     if (value !== '42') throw new Error('a leitura não devolveu o valor gravado')
+    if ((await redis.exists(key)) !== 0) throw new Error('a chave de teste não foi removida')
 
-    const details = [`versão (API): ${versionText}`, 'escrita e leitura: confirmadas']
+    const details = [
+      `versão (API): ${versionText}`,
+      'escrita e leitura: confirmadas',
+      'limpeza dos registros de teste: confirmada',
+    ]
     let status: Status = 'OK'
+
+    const queueOperations = await checkQueueOperations(redis, `${key}:fila`)
+    details.push(...queueOperations.details)
+    if (!queueOperations.ok) status = 'FALHA'
 
     if (!Number.isFinite(major) || major < REDIS_MINIMUM_MAJOR) {
       details.push(`versão abaixo do mínimo exigido (${String(REDIS_MINIMUM_MAJOR)}.x)`)
