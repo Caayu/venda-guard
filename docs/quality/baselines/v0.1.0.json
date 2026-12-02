@@ -60,8 +60,8 @@
     "dependencies": 727
   },
   "infrastructure": {
-    "note": "Conectividade real via DATABASE_URL e REDIS_URL. Bloco atualizado em 2026-12-02 após a instalação nativa de PostgreSQL 18 e Memurai; as demais métricas deste arquivo não foram remedidas (nenhum arquivo de frontend foi alterado).",
-    "measuredAt": "2026-12-02T00:47:19.680Z",
+    "note": "Conectividade real via DATABASE_URL e REDIS_URL. Bloco atualizado em 2026-12-02 após a instalação nativa de PostgreSQL 18 e Memurai; as demais métricas deste arquivo não foram remedidas (nenhum arquivo de frontend foi alterado). Saída registrada APÓS o reinício dos serviços postgresql-x64-18 e Memurai (sem reiniciar a máquina).",
+    "measuredAt": "2026-12-02T01:00:48.644Z",
     "command": "pnpm infra:check",
     "validated": true,
     "exitCode": 0,
@@ -77,7 +77,20 @@
       "  - operações exigidas por filas (BullMQ): 12 de 12 — EVAL (Lua com cjson e cmsgpack), SCRIPT LOAD + EVALSHA, HMGET, ZRANGEBYSCORE, BZPOPMIN, MULTI/EXEC, LMOVE, BLMOVE, XLEN, XREAD, XTRIM, CLIENT SETNAME",
       "  - maxmemory-policy: noeviction",
       "Infraestrutura acessível."
-    ]
+    ],
+    "afterServiceRestart": {
+      "restarted": [
+        "postgresql-x64-18",
+        "Memurai"
+      ],
+      "newProcessIds": true,
+      "infraCheckExitCode": 0,
+      "listeners": [
+        "127.0.0.1:5432",
+        "[::1]:5432",
+        "127.0.0.1:6379"
+      ]
+    }
   },
   "lighthouse": {
     "version": "13.6.0",

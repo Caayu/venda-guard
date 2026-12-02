@@ -8,19 +8,12 @@
 | Atualizado em  | 2026-12-02                                                           |
 | Baseline       | [docs/quality/baselines/v0.1.0.md](docs/quality/baselines/v0.1.0.md) |
 
-**Motivo do bloqueio:** dois itens ainda não puderam ser verificados. Nenhum deles é um defeito
-conhecido em aberto no código.
+**Motivo do bloqueio:** resta um único item sem verificação — o health check do Redis no Docker
+Compose. Ele falhou na CI; a correção está feita, mas não há Docker nesta máquina e ela só pode ser
+confirmada por uma nova execução da CI, que depende de um push. Todos os demais critérios foram
+verificados e atendidos; não há defeito conhecido em aberto.
 
-1. **Serviços após reinício** — reiniciar `postgresql-x64-18` e `Memurai` exige elevação do
-   Windows, que ainda não foi concedida. Sem o reinício, o `listen_addresses = 'localhost'` do
-   PostgreSQL também não está em vigor (o servidor ainda escuta em todas as interfaces; o
-   `pg_hba.conf` já recusa qualquer origem que não seja loopback).
-2. **Health check do Redis no Docker Compose** — falhou na CI. A correção está feita, mas só
-   pode ser confirmada por uma nova execução da CI, que depende de um push.
-
-**Para desbloquear:** aceitar o pedido de elevação (ou executar `Restart-Service postgresql-x64-18, Memurai`
-em um PowerShell de administrador), rodar `pnpm infra:check`, enviar o commit e confirmar o job
-`infra` verde.
+**Para desbloquear:** enviar os commits locais e confirmar o job `infra` verde.
 
 ## Escopo da etapa
 
@@ -46,7 +39,7 @@ Nenhum critério de qualidade foi reduzido.
 | Papel da aplicação   | `vendaguard`: sem superusuário, sem `CREATEDB`, sem `CREATEROLE`                                                              |
 | Banco                | `vendaguard`, dono `vendaguard`, UTF8; `PUBLIC` sem privilégios                                                               |
 | Autenticação         | `pg_hba.conf`: somente `127.0.0.1` e `::1`, `scram-sha-256`                                                                   |
-| Escuta               | Memurai: `127.0.0.1`. PostgreSQL: `localhost` configurado, pendente de reinício                                               |
+| Escuta               | PostgreSQL: `127.0.0.1` e `::1`. Memurai: `127.0.0.1`. Verificado após o reinício                                             |
 | Credenciais          | `DATABASE_URL` com senha aleatória no `.env` (ignorado pelo Git); senha do superusuário em `%APPDATA%\postgresql\pgpass.conf` |
 
 O winget estava inacessível no momento da instalação (o DNS do provedor não respondia). Foram
@@ -68,8 +61,8 @@ contra o manifesto e assinatura digital válida (EnterpriseDB Corporation; Janea
 | CI — job de qualidade (Linux)                                                                               | Aprovado                    | [Execução 46777251456](https://github.com/Caayu/venda-guard/actions/runs/46777251456)          |
 | CI — teste de `SIGTERM` no Linux                                                                            | Aprovado                    | 64 de 64 testes, 0 ignorados                                                                   |
 | CI — job de infraestrutura (Docker Compose)                                                                 | **Reprovado**               | Redis `unhealthy`; PostgreSQL saudável                                                         |
-| Serviços funcionais após reinício                                                                           | **Não validado**            | Elevação do Windows pendente                                                                   |
-| PostgreSQL restrito a loopback (em vigor)                                                                   | **Não validado**            | Depende do mesmo reinício                                                                      |
+| Serviços funcionais após reinício (sem reiniciar a máquina)                                                 | Aprovado                    | Novos processos nos dois serviços; `pnpm infra:check` com código 0                             |
+| PostgreSQL restrito a loopback (em vigor)                                                                   | Aprovado                    | Escuta somente em `127.0.0.1:5432` e `[::1]:5432`                                              |
 | Worker, `next dev`, regras de lint, barreira `server-only`, boot com configuração inválida, inspeção visual | Aprovado                    | Verificações da primeira entrega, sem alteração de código desde então                          |
 
 ## Métricas
@@ -88,28 +81,28 @@ não foram remedidas porque nenhum arquivo de frontend foi alterado.
 | JavaScript inicial comprimido         | ≤ 180 KB               | 135,3 KB              | OK          |
 | Lighthouse mobile (mediana de 3)      | registrar              | 100 / 100 / 100 / 100 | Registrado  |
 | Infraestrutura local validada         | `pnpm infra:check` = 0 | código 0              | OK          |
-| Infraestrutura após reinício          | `pnpm infra:check` = 0 | NOT MEASURED          | **BLOCKED** |
+| Infraestrutura após reinício          | `pnpm infra:check` = 0 | código 0              | OK          |
 | CI                                    | todos os jobs verdes   | 1 de 2                | **BLOCKED** |
 
 ## Critérios do gate da Etapa 01
 
-| Critério                                                | Estado                                                                               |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Todos os comandos obrigatórios funcionam                | Atendido                                                                             |
-| Instalação reproduzível                                 | Atendido                                                                             |
-| Aplicação web executa corretamente                      | Atendido                                                                             |
-| Fundação do worker é executável                         | Atendido                                                                             |
-| TypeScript com zero erros                               | Atendido                                                                             |
-| Lint com zero erros e warnings                          | Atendido                                                                             |
-| Formatação aprovada                                     | Atendido                                                                             |
-| Todos os testes obrigatórios aprovados                  | Atendido                                                                             |
-| Build de produção aprovado                              | Atendido                                                                             |
-| **Infraestrutura necessária validada**                  | **Bloqueado** — conectividade nativa comprovada; faltam o reinício e o Compose na CI |
-| Sem secrets versionados                                 | Atendido                                                                             |
-| Sem vulnerabilidades críticas conhecidas sem tratamento | Atendido                                                                             |
-| Baseline com evidências reais                           | Atendido                                                                             |
-| Roadmap e regras de qualidade registrados               | Atendido                                                                             |
-| Nenhuma funcionalidade fora do escopo antecipada        | Atendido                                                                             |
+| Critério                                                | Estado                                                                                                   |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Todos os comandos obrigatórios funcionam                | Atendido                                                                                                 |
+| Instalação reproduzível                                 | Atendido                                                                                                 |
+| Aplicação web executa corretamente                      | Atendido                                                                                                 |
+| Fundação do worker é executável                         | Atendido                                                                                                 |
+| TypeScript com zero erros                               | Atendido                                                                                                 |
+| Lint com zero erros e warnings                          | Atendido                                                                                                 |
+| Formatação aprovada                                     | Atendido                                                                                                 |
+| Todos os testes obrigatórios aprovados                  | Atendido                                                                                                 |
+| Build de produção aprovado                              | Atendido                                                                                                 |
+| **Infraestrutura necessária validada**                  | **Bloqueado** — infraestrutura nativa validada, inclusive após reinício; falta confirmar o Compose na CI |
+| Sem secrets versionados                                 | Atendido                                                                                                 |
+| Sem vulnerabilidades críticas conhecidas sem tratamento | Atendido                                                                                                 |
+| Baseline com evidências reais                           | Atendido                                                                                                 |
+| Roadmap e regras de qualidade registrados               | Atendido                                                                                                 |
+| Nenhuma funcionalidade fora do escopo antecipada        | Atendido                                                                                                 |
 
 ## Regressões
 
