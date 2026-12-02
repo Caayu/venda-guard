@@ -1,0 +1,204 @@
+{
+  "version": "0.1.0",
+  "measuredAt": "2026-12-02T00:10:02.758Z",
+  "environment": {
+    "os": "Windows 11 Pro (10.0.26300, x64)",
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "logicalCores": 16,
+    "totalMemoryGb": 31.9,
+    "freeMemoryGbAtStart": 18.6,
+    "node": "v24.12.0",
+    "packageManager": "pnpm@10.28.2",
+    "next": "16.4.6",
+    "react": "19.3.1"
+  },
+  "timings": {
+    "note": "Uma execução por comando, caches quentes (node_modules instalado, execução anterior recente). Não comparar com medições a frio.",
+    "formatCheckMs": 1139,
+    "lintMs": 14608,
+    "typecheckMs": 4291,
+    "unitTestsWithCoverageMs": 2025,
+    "buildMs": 5950,
+    "e2eTestsMs": 8033
+  },
+  "tests": {
+    "unitAndIntegration": {
+      "total": 64,
+      "passed": 63,
+      "failed": 0,
+      "skipped": 1
+    },
+    "e2e": {
+      "total": 24,
+      "passed": 24,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0
+    }
+  },
+  "coverage": {
+    "note": "Cobertura de testes unitários/integração sobre apps/*/src e packages/*/src, excluindo componentes apresentacionais (.tsx do App Router). Ainda não existe código de domínio.",
+    "linesPct": 91.56,
+    "statementsPct": 91.01,
+    "functionsPct": 86.2,
+    "branchesPct": 96.96
+  },
+  "clientComponents": {
+    "ownClientComponents": 0,
+    "pagesAndLayoutsWithUseClient": 0,
+    "files": []
+  },
+  "dependencyAudit": {
+    "command": "pnpm audit",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "dependencies": 727
+  },
+  "infrastructure": {
+    "note": "Conectividade real via DATABASE_URL e REDIS_URL do ambiente no momento da medição. `validated` só é verdadeiro quando os dois serviços respondem a escrita e leitura.",
+    "command": "pnpm infra:check",
+    "validated": false,
+    "exitCode": 1,
+    "output": [
+      "[FALHA] PostgreSQL (DATABASE_URL)",
+      "  - Error: connect ECONNREFUSED 127.0.0.1:5432",
+      "[FALHA] Redis (REDIS_URL)",
+      "  - Error: connect ECONNREFUSED 127.0.0.1:6379",
+      "Infraestrutura NÃO validada: PostgreSQL (DATABASE_URL), Redis (REDIS_URL)."
+    ]
+  },
+  "lighthouse": {
+    "version": "13.6.0",
+    "runs": 3,
+    "mode": "CLI, Chrome headless (--headless=new), perfil temporário limpo a cada execução",
+    "target": "build de produção (next start) em 127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "benchmarkIndexPerRun": [3630, 3638, 3652.5],
+    "formFactor": "mobile",
+    "throttlingMethod": "simulate",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "results": {
+      "performance": {
+        "runs": [100, 100, 100],
+        "median": 100
+      },
+      "accessibility": {
+        "runs": [100, 100, 100],
+        "median": 100
+      },
+      "bestPractices": {
+        "runs": [100, 100, 100],
+        "median": 100
+      },
+      "seo": {
+        "runs": [100, 100, 100],
+        "median": 100
+      },
+      "firstContentfulPaintMs": {
+        "runs": [765, 764, 763],
+        "median": 764
+      },
+      "largestContentfulPaintMs": {
+        "runs": [765, 764, 763],
+        "median": 764
+      },
+      "totalBlockingTimeMs": {
+        "runs": [40, 41, 36],
+        "median": 40
+      },
+      "cumulativeLayoutShift": {
+        "runs": [0, 0, 0],
+        "median": 0
+      },
+      "speedIndexMs": {
+        "runs": [848, 845, 822],
+        "median": 845
+      },
+      "consoleErrors": {
+        "runs": [0, 0, 0],
+        "median": 0
+      }
+    }
+  },
+  "initialJavaScript": {
+    "note": "rawBytes = tamanho descomprimido; compressedBodyBytes = corpo HTTP comprimido medido por requisição direta; observedTransferBytes = transferência registrada pelo Chrome (corpo + headers) na 1ª execução do Lighthouse.",
+    "requestCount": 7,
+    "rawBytes": 465102,
+    "compressedBodyBytes": 138558,
+    "observedTransferBytes": 145209,
+    "files": [
+      {
+        "path": "/_next/static/chunks/0capqzxw-_3fu.js",
+        "rawBytes": 5360,
+        "compressedBodyBytes": 1968,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 2908
+      },
+      {
+        "path": "/_next/static/chunks/2mdzmzy9p84f6.js",
+        "rawBytes": 29201,
+        "compressedBodyBytes": 7707,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 8648
+      },
+      {
+        "path": "/_next/static/chunks/382lrst49t54q.js",
+        "rawBytes": 229275,
+        "compressedBodyBytes": 71746,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 72730
+      },
+      {
+        "path": "/_next/static/chunks/30xaswufkst6q.js",
+        "rawBytes": 169447,
+        "compressedBodyBytes": 46425,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 47391
+      },
+      {
+        "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+        "rawBytes": 9974,
+        "compressedBodyBytes": 3905,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 4845
+      },
+      {
+        "path": "/_next/static/chunks/0nux264kv98fb.js",
+        "rawBytes": 13983,
+        "compressedBodyBytes": 3509,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 4449
+      },
+      {
+        "path": "/_next/static/chunks/0ft9q-p4_97dd.js",
+        "rawBytes": 7862,
+        "compressedBodyBytes": 3298,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 4238
+      }
+    ]
+  },
+  "screenshots": {
+    "browserVersion": "159.0.8154.6",
+    "consoleIssues": []
+  }
+}

@@ -7,7 +7,7 @@ etapa seguinte só começa depois de um `PASS`. O estado atual está em
 
 | Nº  | Etapa                            | Versão alvo | Estado       |
 | --- | -------------------------------- | ----------- | ------------ |
-| 01  | Fundação técnica e governança    | v0.1.0      | Em revisão   |
+| 01  | Fundação técnica e governança    | v0.1.0      | BLOCKED      |
 | 02  | Identidade visual                | —           | Não iniciada |
 | 03  | Design system                    | —           | Não iniciada |
 | 04  | Landing page                     | —           | Não iniciada |
