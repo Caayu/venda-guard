@@ -1,17 +1,17 @@
 # Estado da implementação
 
-| Item          | Valor                                                                                                       |
-| ------------- | ----------------------------------------------------------------------------------------------------------- |
-| Versão        | v0.3.1 (excellence pass das Etapas 02 e 03) — encerramento                                                  |
-| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                                           |
-| Gate técnico  | Local: **PASS** (galeria dividida; LCP e TBT dentro das metas). Firefox: aguardando a CI (job `engines`)    |
-| Gate visual   | **APROVADO pelo proprietário** em 2026-12-02, por inspeção direta no navegador                              |
-| CI            | `5fa7dc2`: aprovada ([execução 46811184912](https://github.com/Caayu/venda-guard/actions/runs/46811184912)) |
-| Atualizado em | 2026-12-02                                                                                                  |
-| Baseline      | [docs/quality/baselines/v0.3.1.md](docs/quality/baselines/v0.3.1.md)                                        |
-| Evidências    | [docs/quality/evidence/v0.3.1](docs/quality/evidence/v0.3.1/)                                               |
+| Item          | Valor                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Versão        | v0.3.1 (excellence pass das Etapas 02 e 03) — encerrada                                                                  |
+| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                                                        |
+| Gate técnico  | **PASS** — local e CI (inclusive Firefox e WebKit no Linux)                                                              |
+| Gate visual   | **APROVADO pelo proprietário** em 2026-12-02, por inspeção direta no navegador                                           |
+| CI            | `52de353`: aprovada, 3 de 3 jobs ([execução 46815410342](https://github.com/Caayu/venda-guard/actions/runs/46815410342)) |
+| Atualizado em | 2026-12-02                                                                                                               |
+| Baseline      | [docs/quality/baselines/v0.3.1.md](docs/quality/baselines/v0.3.1.md)                                                     |
+| Evidências    | [docs/quality/evidence/v0.3.1](docs/quality/evidence/v0.3.1/)                                                            |
 
-A Etapa 04 **não** foi iniciada. Nenhuma funcionalidade de negócio foi implementada.
+As Etapas 02 e 03 estão em **PASS**. A Etapa 04 pode começar.
 
 ## Encerramento da v0.3.1 (2026-12-02)
 
@@ -31,7 +31,7 @@ retroativa.
 | Menu lateral sem a seção atual            | Navegação por rotas, com `aria-current="page"` e traço de fluxo na seção ativa, sem Client Component novo                                                        | Teste E2E "a navegação marca a seção atual em cada rota"                                    |
 | Acesso restrito em todas as rotas         | Barreira única (`_gallery/access.ts`) no layout do segmento (cobre rotas futuras) e em cada página                                                               | E2E: 404 com `noindex` em 10 endereços no servidor público, inclusive uma seção inexistente |
 | `noindex`                                 | `robots: noindex, nofollow` no layout de `/design-system`, herdado por todas as rotas                                                                            | E2E em cada uma das 7 rotas                                                                 |
-| Firefox BLOCKED no Windows                | Novo job `engines` na CI (Ubuntu 24.04): Firefox e WebKit com os testes `@engines`, contra o build de produção                                                   | Aguardando a execução remota                                                                |
+| Firefox BLOCKED no Windows                | Novo job `engines` na CI (Ubuntu 24.04): Firefox e WebKit com os testes `@engines`, contra o build de produção                                                   | CI: Firefox 40 de 40, WebKit 40 de 40                                                       |
 | Testes adaptados sem perder detecção      | Carregamento, axe, nome acessível e alvos de 24 px passaram a rodar em **cada** rota; varredura de 8 larguras em 8 páginas (eram 2); 4 testes novos de navegação | `pnpm check`: 248 E2E aprovados, 1 ignorado (o mesmo, justificado)                          |
 
 ### Galeria por rota — Lighthouse (build de produção, 3 execuções, mesmo protocolo da baseline)
@@ -50,6 +50,17 @@ Metas: LCP mediano ≤ 1.200 ms, TBT mediano ≤ 100 ms, CLS ≤ 0,05 — **aten
 (antes: página única com LCP 1.248 ms e TBT 146 ms). SEO 63 em todas, pelo `noindex` intencional.
 Benchmark index entre 3.676 e 3.770. A execução 3 de `/composicao` (1.387 ms) é um valor isolado;
 a mediana é a métrica do gate.
+
+### CI do encerramento
+
+| Execução                                                                     | Commit                             | Resultado                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [46811184912](https://github.com/Caayu/venda-guard/actions/runs/46811184912) | `5fa7dc2`                          | Aprovada (qualidade e infraestrutura)                                                                                                                                                                                                                                              |
+| [46813484360](https://github.com/Caayu/venda-guard/actions/runs/46813484360) | `d5f347b`                          | Qualidade e infraestrutura aprovadas; `engines` **cancelado** aos 15 min, ainda instalando as dependências de sistema do Firefox e do WebKit (espelho apt lento). Os testes não chegaram a rodar                                                                                   |
+| [46815410342](https://github.com/Caayu/venda-guard/actions/runs/46815410342) | `52de353` (prazo do job em 40 min) | **Aprovada, 3 de 3 jobs.** Qualidade: E2E Chromium 248 aprovados e 1 ignorado, cobertura de linhas 97,84% no Linux, 0 vulnerabilidades. Engines: Firefox 40 de 40 e WebKit 40 de 40 (18 min, dos quais ~14 instalando dependências). Infraestrutura: PostgreSQL 18 e Redis 8 reais |
+
+O Firefox deixa de estar BLOCKED: as interações essenciais foram validadas na CI, no Linux. No
+Windows de desenvolvimento ele continua sem iniciar; a validação dele passa a ser a da CI.
 
 ### Outros resultados do encerramento
 
