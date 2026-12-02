@@ -175,6 +175,8 @@ async function startProductionServer(): Promise<ChildProcess> {
         DATABASE_URL:
           process.env['DATABASE_URL'] ??
           'postgresql://vendaguard:vendaguard_dev_only@127.0.0.1:5432/vendaguard',
+        // Liga a galeria interna para medi-la; não altera a página pública.
+        DESIGN_GALLERY: 'enabled',
       },
     },
   )
@@ -184,14 +186,15 @@ async function startProductionServer(): Promise<ChildProcess> {
 
 // ─── Lighthouse ────────────────────────────────────────────────────────────
 
-function runLighthouse(index: number, outputDir: string): LighthouseReport {
-  const outputPath = path.join(outputDir, `lighthouse-${String(index)}.json`)
+function runLighthouse(index: number, outputDir: string, pagePath = '/'): LighthouseReport {
+  const slug = pagePath === '/' ? 'home' : pagePath.replaceAll('/', '')
+  const outputPath = path.join(outputDir, `lighthouse-${slug}-${String(index)}.json`)
   const cli = path.join(root, 'node_modules/lighthouse/cli/index.js')
   const result = spawnSync(
     process.execPath,
     [
       cli,
-      `${origin}/`,
+      `${origin}${pagePath}`,
       '--output=json',
       `--output-path=${outputPath}`,
       '--quiet',
@@ -250,17 +253,23 @@ function summarizeRuns(reports: readonly LighthouseReport[]) {
 
 function fetchCompressed(url: string): Promise<{ bytes: number; encoding: string }> {
   return new Promise((resolve, reject) => {
+    // `agent: false`: conexão nova por requisição. O agente padrão do Node 24 reaproveita
+    // sockets keep-alive que o servidor já fechou por inatividade (ECONNRESET).
     http
-      .get(url, { headers: { 'accept-encoding': 'gzip, deflate, br, zstd' } }, (response) => {
-        let bytes = 0
-        response.on('data', (chunk: Buffer) => {
-          bytes += chunk.length
-        })
-        response.on('end', () => {
-          resolve({ bytes, encoding: response.headers['content-encoding'] ?? 'identity' })
-        })
-        response.on('error', reject)
-      })
+      .get(
+        url,
+        { agent: false, headers: { 'accept-encoding': 'gzip, deflate, br, zstd' } },
+        (response) => {
+          let bytes = 0
+          response.on('data', (chunk: Buffer) => {
+            bytes += chunk.length
+          })
+          response.on('end', () => {
+            resolve({ bytes, encoding: response.headers['content-encoding'] ?? 'identity' })
+          })
+          response.on('error', reject)
+        },
+      )
       .on('error', reject)
   })
 }
@@ -439,6 +448,24 @@ try {
     },
     initialJavaScript: await measureInitialJavaScript(firstReport),
     screenshots: await captureScreenshots(evidenceDir),
+  }
+
+  // Galeria interna do design system: medida separadamente. Reúne todos os componentes e
+  // não representa o custo de uma página comercial; não entra no orçamento de 180 KB.
+  const galleryReports: LighthouseReport[] = []
+  for (let index = 1; index <= lighthouseRuns; index++) {
+    log(`Lighthouse da galeria ${String(index)}/${String(lighthouseRuns)}`)
+    galleryReports.push(runLighthouse(index, rawDir, '/design-system'))
+  }
+  const [firstGalleryReport] = galleryReports
+  if (firstGalleryReport === undefined) throw new Error('nenhuma execução Lighthouse da galeria')
+  browserMetrics = {
+    ...browserMetrics,
+    designSystemGallery: {
+      note: 'Rota interna /design-system, servida só com DESIGN_GALLERY=enabled em loopback. Medida para registro; não é página pública e não usa o orçamento de JavaScript da landing page.',
+      lighthouse: summarizeRuns(galleryReports),
+      initialJavaScript: await measureInitialJavaScript(firstGalleryReport),
+    },
   }
 } finally {
   server.kill()

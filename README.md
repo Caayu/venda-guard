@@ -3,8 +3,8 @@
 O VendaGuard monitora a capacidade de venda de lojas virtuais: identifica problemas técnicos em
 páginas de produto, carrinho, checkout e outras etapas da jornada de compra.
 
-**Estado atual:** v0.1.0 — fundação técnica (Etapa 01 de 20). Ainda não existe funcionalidade de
-produto. Ver [ROADMAP.md](ROADMAP.md) e [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+**Estado atual:** v0.3.0 — identidade visual e design system (Etapas 02 e 03 de 20). Ainda não
+existe funcionalidade de produto. Ver [ROADMAP.md](ROADMAP.md) e [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Requisitos
 
@@ -178,6 +178,7 @@ compose.yaml       PostgreSQL e Redis em containers (opcional; usado pela CI)
 ## Documentação
 
 - [AGENTS.md](AGENTS.md) — regras permanentes para agentes e contribuidores
+- [DESIGN.md](DESIGN.md) — identidade visual, tokens, componentes e regras de composição
 - [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) — fronteiras e decisões
 - [docs/architecture/SECURITY.md](docs/architecture/SECURITY.md) — controles, limitações e gates futuros
 - [docs/quality/QUALITY_GATES.md](docs/quality/QUALITY_GATES.md) — contrato de qualidade
@@ -186,7 +187,9 @@ compose.yaml       PostgreSQL e Redis em containers (opcional; usado pela CI)
 ## Limitações atuais
 
 - Não há funcionalidade de produto: sem autenticação, banco em uso, scanner, monitoramento ou dashboard.
-- A página inicial é temporária; a identidade visual será definida na Etapa 02.
+- A página inicial é temporária; a landing page é a Etapa 04.
+- A galeria do design system (`/design-system`) é interna: abre em `pnpm dev` e, no build de
+  produção, só com `DESIGN_GALLERY=enabled` e endereço de loopback. Ver [DESIGN.md](DESIGN.md).
 - `DATABASE_URL` e `REDIS_URL` são validadas, mas nenhuma conexão é aberta.
 - Não há endpoint de readiness — apenas liveness (`/api/health/live`).
 - A CSP permite `'unsafe-inline'` em scripts (ver [SECURITY.md](docs/architecture/SECURITY.md)).
