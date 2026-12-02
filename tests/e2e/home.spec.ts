@@ -98,9 +98,9 @@ test.describe('rota inexistente', () => {
   })
 })
 
-// O site ainda não tem tema escuro: enquanto a identidade visual não existir
-// (Etapa 02), todas as páginas devem permanecer claras e legíveis mesmo quando
-// o sistema do visitante prefere o tema escuro.
+// O site ainda não tem tema escuro (a estrutura de tokens permite criá-lo, mas ele
+// não foi implementado): todas as páginas devem permanecer no tema claro, com o fundo
+// --color-canvas, e legíveis mesmo quando o sistema do visitante prefere o escuro.
 test.describe('com preferência de tema escuro no sistema', () => {
   test.use({ colorScheme: 'dark' })
 
@@ -108,7 +108,7 @@ test.describe('com preferência de tema escuro no sistema', () => {
     test(`${path} mantém fundo claro e contraste suficiente`, async ({ page }) => {
       await page.goto(path)
 
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(247, 248, 244)')
 
       const contrast = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
       expect(contrast.violations).toEqual([])

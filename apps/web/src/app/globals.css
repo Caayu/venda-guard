@@ -1,6 +1,262 @@
 @import 'tailwindcss';
 
 /*
- * Estilos mínimos da fundação. A identidade visual (tipografia, cores, tokens)
- * será definida na Etapa 02 — nada aqui é definitivo.
+ * VendaGuard — tokens de design ("Commerce Observatory").
+ *
+ * Camadas:
+ *   1. Primitivas (`--vg-*`): a paleta bruta. Nunca usadas diretamente nos componentes.
+ *   2. Movimento e camadas (`--duration-*`, `--z-*`), fora dos namespaces do Tailwind.
+ *   3. Semânticas (`--color-*`, `--shadow-*`, `--radius-*`…) declaradas em `@theme`: viram
+ *      utilitários (`bg-surface`, `text-ink-muted`) e são referenciadas por `var()`. Um tema
+ *      escuro futuro redefine somente esta camada (ex.: `:root[data-theme='dark'] { … }`).
+ *
+ * A paleta padrão do Tailwind é removida (`--color-*: initial`): só existem as cores daqui.
+ * Referência completa: DESIGN.md.
  */
+
+/* ─── 1. Primitivas ─────────────────────────────────────────────────────── */
+:root {
+  /* Neutros com leve subtom verde, derivados de #F7F8F4 e #202725. */
+  --vg-white: #ffffff;
+  --vg-paper-50: #f7f8f4;
+  --vg-paper-100: #eef1eb;
+  --vg-paper-200: #e3e8e2;
+  --vg-paper-300: #d8dfda;
+  --vg-paper-500: #7f8a85;
+  --vg-paper-700: #56615c;
+  --vg-paper-900: #202725;
+
+  /* Verde institucional e destaque. */
+  --vg-forest-950: #0f2d27;
+  --vg-forest-900: #173e37;
+  --vg-forest-800: #1f5047;
+  --vg-mint-300: #b6edc8;
+  --vg-mint-100: #e2f5e8;
+
+  /* Estados. Cada um tem tinta (texto), fundo suave e marca (indicador ≥ 3:1). */
+  --vg-green-700: #1b6544;
+  --vg-green-500: #2c8a5c;
+  --vg-green-100: #e3f2e8;
+  --vg-amber-800: #7a4b00;
+  --vg-amber-600: #a86a00;
+  --vg-amber-100: #faefd7;
+  --vg-red-700: #a11f2a;
+  --vg-red-600: #c42f3a;
+  --vg-red-100: #fbe7e6;
+  --vg-indigo-700: #45507a;
+  --vg-indigo-500: #67719a;
+  --vg-indigo-100: #ebedf5;
+
+  /* Séries de dados adicionais. */
+  --vg-teal-600: #2f7c86;
+  --vg-ochre-600: #a0661b;
+  --vg-plum-600: #7a4e8c;
+}
+
+/* ─── 2. Variáveis sem namespace do Tailwind ──────────────────────────── */
+:root {
+  color-scheme: light;
+
+  /* Movimento */
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+
+  /* Camadas de sobreposição */
+  --z-sticky: 10;
+  --z-dropdown: 40;
+  --z-modal: 60;
+  --z-tooltip: 70;
+}
+
+/* ─── 3. Semânticas (tema claro) → utilitários do Tailwind ──────────────── */
+/* `static`: todas as variáveis são emitidas, inclusive as usadas só em CSS. */
+@theme static {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+  --text-*: initial;
+
+  /* Fundos e superfícies */
+  --color-canvas: var(--vg-paper-50);
+  --color-surface: var(--vg-white);
+  --color-sunken: var(--vg-paper-100);
+  --color-hover: var(--vg-paper-200);
+  --color-inverse: var(--vg-forest-900);
+  --color-scrim: rgb(15 45 39 / 0.48);
+
+  /* Texto */
+  --color-ink: var(--vg-paper-900);
+  --color-ink-muted: var(--vg-paper-700);
+  --color-ink-inverse: var(--vg-paper-50);
+  --color-ink-link: var(--vg-forest-900);
+
+  /* Bordas: `line` é estrutural; `line-strong` delimita controles (≥ 3:1). */
+  --color-line: var(--vg-paper-300);
+  --color-line-strong: var(--vg-paper-500);
+
+  /* Ações */
+  --color-action: var(--vg-forest-900);
+  --color-action-hover: var(--vg-forest-950);
+  --color-on-action: var(--vg-paper-50);
+  --color-accent: var(--vg-mint-300);
+  --color-accent-soft: var(--vg-mint-100);
+  --color-on-accent: var(--vg-forest-900);
+
+  /* Estados */
+  --color-success-ink: var(--vg-green-700);
+  --color-success-mark: var(--vg-green-500);
+  --color-success-soft: var(--vg-green-100);
+  --color-warning-ink: var(--vg-amber-800);
+  --color-warning-mark: var(--vg-amber-600);
+  --color-warning-soft: var(--vg-amber-100);
+  --color-danger-ink: var(--vg-red-700);
+  --color-danger-mark: var(--vg-red-600);
+  --color-danger-soft: var(--vg-red-100);
+  --color-inconclusive-ink: var(--vg-indigo-700);
+  --color-inconclusive-mark: var(--vg-indigo-500);
+  --color-inconclusive-soft: var(--vg-indigo-100);
+
+  /* Foco: anel de 2 px, deslocado 2 px. Em superfícies `inverse`, usa o destaque. */
+  --color-focus: var(--vg-forest-900);
+  --color-focus-inverse: var(--vg-mint-300);
+
+  /* Visualização de dados: séries categóricas, sempre ≥ 3:1 sobre a superfície. */
+  --color-chart-1: var(--vg-forest-900);
+  --color-chart-2: var(--vg-teal-600);
+  --color-chart-3: var(--vg-ochre-600);
+  --color-chart-4: var(--vg-plum-600);
+  --color-chart-5: var(--vg-paper-700);
+  --color-chart-grid: var(--vg-paper-300);
+
+  /* Elevação: sombras curtas, tingidas de verde. */
+  --shadow-raised: 0 1px 0 rgb(23 62 55 / 0.04), 0 1px 2px rgb(23 62 55 / 0.06);
+  /* Aresta inferior das ações sólidas: peso físico sem gradiente. */
+  --shadow-edge: inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  --shadow-overlay: 0 12px 32px -8px rgb(23 62 55 / 0.2), 0 2px 6px rgb(23 62 55 / 0.08);
+
+  /* Tipografia — escala de razão ~1,2 a partir de 15 px. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-md: 1.0625rem;
+  --text-md--line-height: 1.625rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.875rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 2.375rem;
+  --text-3xl--line-height: 2.625rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.125rem;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 4rem;
+
+  /* Raios: proporcionais à hierarquia, nunca exagerados. */
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Curvas de movimento */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Mínimo de 1/4 da coluna em grids; breakpoint extra para telas muito largas. */
+  --breakpoint-3xl: 120rem;
+}
+
+@theme inline {
+  --font-display: var(--font-funnel-display), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-red-hat-mono), ui-monospace, 'Cascadia Mono', monospace;
+}
+
+/* ─── Base ──────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* Foco visível único para toda a interface; nunca removido sem substituto. */
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  [data-surface='inverse'] :focus-visible {
+    outline-color: var(--color-focus-inverse);
+  }
+
+  /* Diálogo modal aberto: a página ao fundo não rola. */
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+
+  button,
+  [role='button'],
+  summary,
+  label,
+  select {
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Padrão hachurado do estado inconclusivo: distingue-o sem depender da cor. */
+@utility pattern-inconclusive {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-inconclusive-mark) 0 2px,
+    transparent 2px 5px
+  );
+}
