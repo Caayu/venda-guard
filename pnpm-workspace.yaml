@@ -29,3 +29,9 @@ peerDependencyRules:
 ignoredBuiltDependencies:
   - '@prisma/engines'
   - prisma
+
+# Correções de segurança em dependências transitivas.
+overrides:
+  # GHSA-7589-6fvf-x4pw (ReDoS, alta): @prisma/config 7.10.1 fixa effect 3.20.0;
+  # a correção está em >=3.22.1. Remover quando o Prisma atualizar a dependência.
+  '@prisma/config>effect': 3.22.5
