@@ -1,14 +1,14 @@
 # Estado da implementação
 
-| Item          | Valor                                                                              |
-| ------------- | ---------------------------------------------------------------------------------- |
-| Versão        | v0.3.0                                                                             |
-| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                  |
-| Gates         | **PASS** nos gates obrigatórios (lista abaixo); revisão externa de design pendente |
-| Meta visual   | Autoavaliação 88/100 — **abaixo da meta de 90** (ver rubrica)                      |
-| CI            | Não executada: push não autorizado nesta entrega                                   |
-| Atualizado em | 2026-12-02                                                                         |
-| Baseline      | [docs/quality/baselines/v0.3.0.md](docs/quality/baselines/v0.3.0.md)               |
+| Item          | Valor                                                                                                                          |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Versão        | v0.3.0                                                                                                                         |
+| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                                                              |
+| Gates         | **PASS** nos gates obrigatórios (lista abaixo); revisão externa de design pendente                                             |
+| Meta visual   | Autoavaliação 88/100 — **abaixo da meta de 90** (ver rubrica)                                                                  |
+| CI            | Aprovada: [execução 46794550098](https://github.com/Caayu/venda-guard/actions/runs/46794550098), 2 de 2 jobs, commit `3e8429d` |
+| Atualizado em | 2026-12-02                                                                                                                     |
+| Baseline      | [docs/quality/baselines/v0.3.0.md](docs/quality/baselines/v0.3.0.md)                                                           |
 
 Todos os gates obrigatórios foram verificados com evidência medida nesta execução. A rubrica
 visual é autoavaliação e ficou em 88/100, abaixo da meta de 90: a aprovação de design depende da
@@ -131,8 +131,10 @@ repetidos; nome acessível "interna(opcional)" sem espaço.
 - **Meta visual de 90/100 não atingida na autoavaliação.** Caminhos concretos: transição de saída
   em diálogo e menu, abas sincronizadas com a URL, indicador de rolagem na lista de abas e revisão
   com leitor de tela.
-- CI não executada (sem push). O E2E agora sobe dois servidores de produção; isso precisa ser
-  confirmado no Linux.
+- CI no Linux (Ubuntu 24.04), commit `3e8429d`: qualidade e infraestrutura aprovadas. Vitest
+  156 de 156 (o teste de `SIGTERM` executou e passou); E2E 103 aprovados e 1 ignorado
+  (o mesmo teste justificado, só para mobile); `pnpm audit` sem vulnerabilidades. Os dois
+  servidores de produção do E2E funcionaram no Linux.
 - Leitores de tela reais, Firefox e WebKit não testados.
 - O Lighthouse da galeria registra SEO 63 por causa do `noindex` intencional.
 - `pnpm lint` passou de 14,6 s para 62,4 s com o volume de TSX analisado com tipos.
