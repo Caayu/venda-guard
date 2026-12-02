@@ -5,28 +5,28 @@ quantitativo ([docs/quality/QUALITY_GATES.md](docs/quality/QUALITY_GATES.md)) e 
 etapa seguinte só começa depois de um `PASS`. O estado atual está em
 [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
-| Nº  | Etapa                            | Versão alvo | Estado                                    |
-| --- | -------------------------------- | ----------- | ----------------------------------------- |
-| 01  | Fundação técnica e governança    | v0.1.0      | PASS                                      |
-| 02  | Identidade visual                | v0.3.1      | PASS nos gates; aprovação visual pendente |
-| 03  | Design system                    | v0.3.1      | PASS nos gates; aprovação visual pendente |
-| 04  | Landing page                     | —           | Não iniciada                              |
-| 05  | Motor do scanner                 | —           | Não iniciada                              |
-| 06  | Interface e conversão do scanner | —           | Não iniciada                              |
-| 07  | Autenticação                     | —           | Não iniciada                              |
-| 08  | Multi-tenancy                    | —           | Não iniciada                              |
-| 09  | Onboarding e lojas               | —           | Não iniciada                              |
-| 10  | Motor de monitoramento           | —           | Não iniciada                              |
-| 11  | Workers e filas                  | —           | Não iniciada                              |
-| 12  | Incidentes e evidências          | —           | Não iniciada                              |
-| 13  | Dashboard                        | —           | Não iniciada                              |
-| 14  | Notificações                     | —           | Não iniciada                              |
-| 15  | Assinaturas                      | —           | Não iniciada                              |
-| 16  | Auditoria de segurança           | —           | Não iniciada                              |
-| 17  | Performance                      | —           | Não iniciada                              |
-| 18  | Auditoria visual e UX            | —           | Não iniciada                              |
-| 19  | Infraestrutura de produção       | —           | Não iniciada                              |
-| 20  | Auditoria independente e release | —           | Não iniciada                              |
+| Nº  | Etapa                            | Versão alvo | Estado                                                      |
+| --- | -------------------------------- | ----------- | ----------------------------------------------------------- |
+| 01  | Fundação técnica e governança    | v0.1.0      | PASS                                                        |
+| 02  | Identidade visual                | v0.3.1      | Aprovada pelo proprietário; CI do encerramento em andamento |
+| 03  | Design system                    | v0.3.1      | Aprovada pelo proprietário; CI do encerramento em andamento |
+| 04  | Landing page                     | —           | Não iniciada                                                |
+| 05  | Motor do scanner                 | —           | Não iniciada                                                |
+| 06  | Interface e conversão do scanner | —           | Não iniciada                                                |
+| 07  | Autenticação                     | —           | Não iniciada                                                |
+| 08  | Multi-tenancy                    | —           | Não iniciada                                                |
+| 09  | Onboarding e lojas               | —           | Não iniciada                                                |
+| 10  | Motor de monitoramento           | —           | Não iniciada                                                |
+| 11  | Workers e filas                  | —           | Não iniciada                                                |
+| 12  | Incidentes e evidências          | —           | Não iniciada                                                |
+| 13  | Dashboard                        | —           | Não iniciada                                                |
+| 14  | Notificações                     | —           | Não iniciada                                                |
+| 15  | Assinaturas                      | —           | Não iniciada                                                |
+| 16  | Auditoria de segurança           | —           | Não iniciada                                                |
+| 17  | Performance                      | —           | Não iniciada                                                |
+| 18  | Auditoria visual e UX            | —           | Não iniciada                                                |
+| 19  | Infraestrutura de produção       | —           | Não iniciada                                                |
+| 20  | Auditoria independente e release | —           | Não iniciada                                                |
 
 ## Gates obrigatórios já comprometidos para etapas futuras
 

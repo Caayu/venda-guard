@@ -1,7 +1,8 @@
 # DESIGN.md — VendaGuard
 
-Referência oficial de identidade visual e design system (v0.3.1). A galeria interna
-`/design-system` mostra tudo o que está descrito aqui; abra-a com `pnpm dev`. Evidências,
+Referência oficial de identidade visual e design system (v0.3.1, **aprovada pelo proprietário em
+2026-12-02** por inspeção direta no navegador). A galeria interna `/design-system` mostra tudo o
+que está descrito aqui, uma seção por rota; abra-a com `pnpm dev`. Evidências,
 auditoria e comparações com a versão anterior: [docs/quality/evidence/v0.3.1](docs/quality/evidence/v0.3.1/).
 
 ## 1. Direção: Fluxo protegido
@@ -213,7 +214,13 @@ monoespaçada para rótulos que não são código.
 
 ## 13. Galeria interna
 
-`/design-system` (Server Component dinâmico). Regra de acesso em
-`apps/web/src/env/design-gallery-policy.ts`: servida somente se a URL da aplicação for de
-loopback **e** (`next dev` **ou** `DESIGN_GALLERY=enabled`). Em qualquer outro caso, 404 e
-`noindex`. Comprovado por testes unitários e E2E contra o build de produção.
+Uma rota por seção, todas Server Components dinâmicos: `/design-system` (visão geral e índice),
+`/identidade`, `/fundamentos`, `/componentes`, `/monitoramento`, `/composicao` e
+`/textos-longos` (sob `/design-system`). A navegação lateral marca a seção atual com
+`aria-current="page"` e um traço de fluxo. Cada rota carrega só os Client Components que usa.
+
+Regra de acesso em `apps/web/src/env/design-gallery-policy.ts`, aplicada por
+`_gallery/access.ts` no layout de `/design-system` (cobre qualquer rota futura) e em cada página:
+servida somente se a URL da aplicação for de loopback **e** (`next dev` **ou**
+`DESIGN_GALLERY=enabled`). Em qualquer outro caso, 404 e `noindex`. Comprovado por testes
+unitários e E2E contra o build de produção, rota a rota.

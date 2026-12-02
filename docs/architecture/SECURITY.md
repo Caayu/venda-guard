@@ -79,11 +79,13 @@ da Etapa 07.
 
 ### Galeria interna do design system
 
-`/design-system` só é servida quando `NEXT_PUBLIC_APP_URL` é de loopback **e** o servidor é de
-desenvolvimento ou `DESIGN_GALLERY=enabled`. Uma implantação com domínio real responde 404 mesmo
-que a variável seja ligada por engano. A página tem `robots: noindex` e só contém dados
-demonstrativos. Verificado por testes unitários (`design-gallery-policy.test.ts`,
-`design-gallery.test.ts`) e E2E (404 no servidor configurado como público).
+`/design-system` e todas as rotas abaixo dela só são servidas quando `NEXT_PUBLIC_APP_URL` é de
+loopback **e** o servidor é de desenvolvimento ou `DESIGN_GALLERY=enabled`. A barreira
+(`_gallery/access.ts`) é chamada no layout do segmento, que cobre qualquer rota futura, e em cada
+página. Uma implantação com domínio real responde 404 mesmo que a variável seja ligada por engano.
+Todas as rotas têm `robots: noindex` e só contêm dados demonstrativos. Verificado por testes
+unitários (`design-gallery-policy.test.ts`, `design-gallery.test.ts`) e E2E: 404 com `noindex`
+em cada rota no servidor configurado como público, inclusive para uma seção inexistente.
 
 ## Limitações atuais
 

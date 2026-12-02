@@ -1,17 +1,62 @@
 # Estado da implementação
 
-| Item          | Valor                                                                                                                                    |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Versão        | v0.3.1 (excellence pass das Etapas 02 e 03)                                                                                              |
-| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                                                                        |
-| Gate técnico  | **FAIL** — duas metas de performance da galeria interna não atingidas (LCP e TBT); Firefox **BLOCKED**. Os demais gates foram aprovados. |
-| Gate visual   | **READY FOR REVIEW** — a aprovação é do proprietário                                                                                     |
-| CI            | Não executada nesta versão (sem push autorizado). Última CI aprovada: `3e8429d` (v0.3.0)                                                 |
-| Atualizado em | 2026-12-02                                                                                                                               |
-| Baseline      | [docs/quality/baselines/v0.3.1.md](docs/quality/baselines/v0.3.1.md)                                                                     |
-| Evidências    | [docs/quality/evidence/v0.3.1](docs/quality/evidence/v0.3.1/)                                                                            |
+| Item          | Valor                                                                                                       |
+| ------------- | ----------------------------------------------------------------------------------------------------------- |
+| Versão        | v0.3.1 (excellence pass das Etapas 02 e 03) — encerramento                                                  |
+| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                                           |
+| Gate técnico  | Local: **PASS** (galeria dividida; LCP e TBT dentro das metas). Firefox: aguardando a CI (job `engines`)    |
+| Gate visual   | **APROVADO pelo proprietário** em 2026-12-02, por inspeção direta no navegador                              |
+| CI            | `5fa7dc2`: aprovada ([execução 46811184912](https://github.com/Caayu/venda-guard/actions/runs/46811184912)) |
+| Atualizado em | 2026-12-02                                                                                                  |
+| Baseline      | [docs/quality/baselines/v0.3.1.md](docs/quality/baselines/v0.3.1.md)                                        |
+| Evidências    | [docs/quality/evidence/v0.3.1](docs/quality/evidence/v0.3.1/)                                               |
 
 A Etapa 04 **não** foi iniciada. Nenhuma funcionalidade de negócio foi implementada.
+
+## Encerramento da v0.3.1 (2026-12-02)
+
+### Aprovação visual
+
+O proprietário inspecionou a identidade visual da v0.3.1 diretamente no navegador e a **aprovou
+oficialmente** em 2026-12-02: a direção "Fluxo protegido" está preservada como identidade do
+produto. A aprovação é do proprietário e não é uma nota: a autoavaliação (80/100) e a revisão
+independente (70/95) registradas na rubrica abaixo permanecem como foram medidas, sem alteração
+retroativa.
+
+### Pendências técnicas resolvidas
+
+| Pendência                                 | Resolução                                                                                                                                                        | Evidência                                                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Galeria longa (LCP e TBT acima das metas) | Uma rota por seção: `/design-system` (visão geral) e seis seções. Os componentes foram reaproveitados; o módulo de monitoramento foi separado em três arquivos.  | Lighthouse abaixo                                                                           |
+| Menu lateral sem a seção atual            | Navegação por rotas, com `aria-current="page"` e traço de fluxo na seção ativa, sem Client Component novo                                                        | Teste E2E "a navegação marca a seção atual em cada rota"                                    |
+| Acesso restrito em todas as rotas         | Barreira única (`_gallery/access.ts`) no layout do segmento (cobre rotas futuras) e em cada página                                                               | E2E: 404 com `noindex` em 10 endereços no servidor público, inclusive uma seção inexistente |
+| `noindex`                                 | `robots: noindex, nofollow` no layout de `/design-system`, herdado por todas as rotas                                                                            | E2E em cada uma das 7 rotas                                                                 |
+| Firefox BLOCKED no Windows                | Novo job `engines` na CI (Ubuntu 24.04): Firefox e WebKit com os testes `@engines`, contra o build de produção                                                   | Aguardando a execução remota                                                                |
+| Testes adaptados sem perder detecção      | Carregamento, axe, nome acessível e alvos de 24 px passaram a rodar em **cada** rota; varredura de 8 larguras em 8 páginas (eram 2); 4 testes novos de navegação | `pnpm check`: 248 E2E aprovados, 1 ignorado (o mesmo, justificado)                          |
+
+### Galeria por rota — Lighthouse (build de produção, 3 execuções, mesmo protocolo da baseline)
+
+| Rota                           | LCP (ms)          | Mediana | TBT (ms)     | Mediana | CLS | Performance / A11y / BP |
+| ------------------------------ | ----------------- | ------- | ------------ | ------- | --- | ----------------------- |
+| `/design-system`               | 914 / 924 / 926   | 924     | 48 / 39 / 41 | 41      | 0   | 100 / 100 / 100         |
+| `/design-system/identidade`    | 906 / 930 / 933   | 930     | 40 / 39 / 39 | 39      | 0   | 100 / 100 / 100         |
+| `/design-system/fundamentos`   | 935 / 940 / 936   | 936     | 54 / 20 / 41 | 41      | 0   | 100 / 100 / 100         |
+| `/design-system/componentes`   | 936 / 906 / 937   | 936     | 23 / 22 / 23 | 23      | 0   | 100 / 100 / 100         |
+| `/design-system/monitoramento` | 906 / 906 / 906   | 906     | 45 / 47 / 43 | 45      | 0   | 100 / 100 / 100         |
+| `/design-system/composicao`    | 931 / 931 / 1.387 | 931     | 23 / 23 / 23 | 23      | 0   | 100 / 100 / 100         |
+| `/design-system/textos-longos` | 768 / 768 / 772   | 768     | 40 / 39 / 39 | 39      | 0   | 100 / 100 / 100         |
+
+Metas: LCP mediano ≤ 1.200 ms, TBT mediano ≤ 100 ms, CLS ≤ 0,05 — **atendidas em todas as rotas**
+(antes: página única com LCP 1.248 ms e TBT 146 ms). SEO 63 em todas, pelo `noindex` intencional.
+Benchmark index entre 3.676 e 3.770. A execução 3 de `/composicao` (1.387 ms) é um valor isolado;
+a mediana é a métrica do gate.
+
+### Outros resultados do encerramento
+
+- `pnpm check`: código 0 em 78 s. Vitest 209 de 209 (1 ignorado: SIGTERM no Windows), cobertura
+  de linhas 95,25%; E2E 248 aprovados e 1 ignorado.
+- Leitor de tela real: continua **NOT TESTED** (NVDA não instalado; nada foi declarado).
+- A melhoria de performance do lint foi preservada (nenhuma regra ou configuração do ESLint mudou).
 
 ## Escopo entregue (v0.3.1)
 
