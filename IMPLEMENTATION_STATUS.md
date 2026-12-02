@@ -1,20 +1,149 @@
 # Estado da implementação
 
-| Item          | Valor                                                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Versão        | v0.3.0                                                                                                                         |
-| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                                                              |
-| Gates         | **PASS** nos gates obrigatórios (lista abaixo); revisão externa de design pendente                                             |
-| Meta visual   | Autoavaliação 88/100 — **abaixo da meta de 90** (ver rubrica)                                                                  |
-| CI            | Aprovada: [execução 46794550098](https://github.com/Caayu/venda-guard/actions/runs/46794550098), 2 de 2 jobs, commit `3e8429d` |
-| Atualizado em | 2026-12-02                                                                                                                     |
-| Baseline      | [docs/quality/baselines/v0.3.0.md](docs/quality/baselines/v0.3.0.md)                                                           |
+| Item          | Valor                                                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Versão        | v0.3.1 (excellence pass das Etapas 02 e 03)                                                                                              |
+| Etapas        | 02 (identidade visual) e 03 (design system) de 20                                                                                        |
+| Gate técnico  | **FAIL** — duas metas de performance da galeria interna não atingidas (LCP e TBT); Firefox **BLOCKED**. Os demais gates foram aprovados. |
+| Gate visual   | **READY FOR REVIEW** — a aprovação é do proprietário                                                                                     |
+| CI            | Não executada nesta versão (sem push autorizado). Última CI aprovada: `3e8429d` (v0.3.0)                                                 |
+| Atualizado em | 2026-12-02                                                                                                                               |
+| Baseline      | [docs/quality/baselines/v0.3.1.md](docs/quality/baselines/v0.3.1.md)                                                                     |
+| Evidências    | [docs/quality/evidence/v0.3.1](docs/quality/evidence/v0.3.1/)                                                                            |
+
+A Etapa 04 **não** foi iniciada. Nenhuma funcionalidade de negócio foi implementada.
+
+## Escopo entregue (v0.3.1)
+
+- **Nova direção artística "Fluxo protegido"**, pedida pelo proprietário durante a execução:
+  linguagem visual inspirada na Stripe, com marca própria. Névoa fria, tinta e ação em
+  azul-noite, índigo para links e foco, gradiente aurora com propósito (faixa de composição sob
+  malha de pontos, ladrilho da marca, trecho percorrido da jornada, minisséries), visor noturno
+  para o estado, sombras frias em camadas. Detalhes em [DESIGN.md](DESIGN.md).
+- **Marca:** o traço da jornada e o ponto mantidos, agora recortados num ladrilho aurora; nove SVG
+  e favicon regenerados; testes de geometria e de paradas do gradiente.
+- **Tokens:** paleta nova (46 primitivas, 37 tokens semânticos), contexto inverso com 24 tokens
+  redefinidos, escala tipográfica com espaçamento por tamanho, raios e elevações revistos.
+- **Monitoramento:** jornada com fluxo contínuo de luz até a falha, estação decisiva com motivo,
+  duração por etapa, layout por largura do contêiner; sismógrafo com bloco do incidente, viradas
+  de dia e rótulos responsivos ao contêiner; incidente com medidor de severidade próprio (barras),
+  estado separado, evidência e duração; métrica com minissérie.
+- **Dados demonstrativos coerentes:** a composição conta uma história só (falhas desde 05:00,
+  incidente aberto, jornada interrompida, verificação por hora); "Ticket médio observado"
+  substituído por "Preço no carrinho de teste"; consequências sempre potenciais.
+- **UX:** saídas animadas sem corrida no diálogo (fica modal e inerte até fechar) e no menu
+  (itens fechando não recebem clique); tooltip só com entrada animada (reabertura rápida segura);
+  abas com `urlParam` (acesso direto, atualização, Voltar/Avançar, valor inválido, outros
+  parâmetros e fragmento preservados); indicador de abas fora da área visível.
+- **Engenharia:** lint de 63,0 s para 17,3 s (mediana, mesma árvore) sem desligar regra; ciclos
+  pelo alias `@/` passaram a ser detectados; suíte adicional `pnpm test:e2e:engines` (Firefox e
+  WebKit); cobertura de linhas de 92,59% para 95,25%.
+
+## Gates
+
+| Gate                                                   | Meta                     | Resultado                                                  | Estado      |
+| ------------------------------------------------------ | ------------------------ | ---------------------------------------------------------- | ----------- |
+| `pnpm check` (format, lint, tipos, testes, build, E2E) | código 0                 | código 0 (65 s)                                            | OK          |
+| Erros de TypeScript / lint / warnings                  | 0 / 0 / 0                | 0 / 0 / 0                                                  | OK          |
+| Testes unitários                                       | 100% dos aplicáveis      | 209 de 209; 1 ignorado (SIGTERM, inexistente no Windows)   | OK          |
+| E2E Chromium                                           | 100% dos aplicáveis      | 125 de 125; 1 ignorado (44 px só no projeto mobile)        | OK          |
+| E2E WebKit (interações essenciais)                     | 100%                     | 22 de 22 (e 66 de 66 com 3 repetições)                     | OK          |
+| E2E Firefox (interações essenciais)                    | executar                 | não inicia neste Windows (`mozglue`, ativação lado a lado) | **BLOCKED** |
+| Cobertura de linhas                                    | objetivo ≥ 95%           | 95,25%                                                     | OK          |
+| `pnpm audit`                                           | 0 não tratadas           | 0 vulnerabilidades (769 dependências)                      | OK          |
+| Violações axe (todas as severidades)                   | 0                        | 0 — Chromium desktop e mobile, WebKit                      | OK          |
+| Contraste (texto 4,5; grande e indicadores 3)          | todos os pares           | 77 de 77 (47 do tema claro + 30 do visor)                  | OK          |
+| Página pública: JS inicial comprimido                  | ≤ 138.240 B              | 138.173 B                                                  | OK          |
+| Página pública: LCP / TBT / CLS (medianas)             | ≤ 1.000 ms / ≤ 50 ms / 0 | 768 ms / 37 ms / 0                                         | OK          |
+| Página pública: Lighthouse                             | 100 / 100 / 100 / 100    | 100 / 100 / 100 / 100 (3 de 3)                             | OK          |
+| Galeria: LCP mediano                                   | ≤ 1.200 ms               | 1.248 ms (+11,5% vs. v0.3.0)                               | **FAIL**    |
+| Galeria: TBT mediano                                   | ≤ 100 ms                 | 146 ms (286 / 129 / 146)                                   | **FAIL**    |
+| Galeria: CLS / Accessibility / Best Practices          | ≤ 0,05 / 100 / 100       | 0 / 100 / 100                                              | OK          |
+| Galeria inacessível no servidor público                | 404                      | 404 (teste E2E)                                            | OK          |
+| Páginas e layouts com `"use client"`                   | 0                        | 0 (4 Client Components folha, os mesmos da v0.3.0)         | OK          |
+| Erros de console / falhas de rede                      | 0                        | 0                                                          | OK          |
+| Overflow, cortes e sobreposições                       | 0                        | 0 em 8 larguras × 2 páginas                                | OK          |
+| Dependências novas                                     | justificadas             | nenhuma                                                    | OK          |
+
+**Por que a galeria falha em LCP e TBT** (detalhes na baseline): página interna única de
+~12.000 px, 2.765 elementos e 77 KB de HTML comprimido (43 KB de payload RSC). O LCP coincide com
+o primeiro paint e espera o documento inteiro; o TBT vem de estilo/layout e hidratação dessa
+árvore e varia de 50 a 286 ms entre medições do mesmo build. `content-visibility` foi testado
+(TBT mediano 57 ms) e revertido, porque tornava a geometria fora da tela irreal e quebrava os
+testes de sobreposição e o axe. **Decisão pendente do proprietário:** aceitar a regressão da
+página interna (as metas só mudam com aprovação explícita) ou dividir a galeria em rotas por seção.
+
+## Acessibilidade
+
+| Verificação                                     | Resultado                                                                                    |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| axe (inclui hierarquia de headings e landmarks) | 0 violações em `/`, 404 e galeria; Chromium desktop e mobile; WebKit                         |
+| Contraste dos tokens                            | 77 pares verificados nos testes (tema claro e visor noturno)                                 |
+| Nome acessível, alvos ≥ 24 px, 44 px no mobile  | Testes E2E                                                                                   |
+| Teclado                                         | Tab, setas, Home/End, Enter, Espaço, Escape: Chromium (suíte completa) e WebKit (essenciais) |
+| Diálogo                                         | Foco preso, fundo inerte, Escape, retorno do foco, saída sem cliques, `returnValue`          |
+| Menu e tooltip                                  | Escape, retorno do foco, saída sem itens interativos, reabertura rápida                      |
+| Abas                                            | Setas, URL, Voltar/Avançar, aba ativa visível                                                |
+| Movimento reduzido                              | Transições ~0 — **corrigido:** o fundo do diálogo (`::backdrop`) ficava fora da regra        |
+| Estado só por cor                               | 0: formas de estado, medidor de severidade em barras e texto                                 |
+| Leitor de tela real                             | **NOT TESTED** — NVDA não instalado; instalação não autorizada nesta execução                |
+| Firefox                                         | **BLOCKED** (ver gates)                                                                      |
+| Safari em dispositivo Apple                     | **NOT TESTED** — WebKit no Windows não equivale                                              |
+
+Não declaramos conformidade integral com o WCAG 2.2 AA: falta leitor de tela real e Firefox.
+
+## Defeitos encontrados e corrigidos nesta execução
+
+| Defeito                                                                                         | Como apareceu                     |
+| ----------------------------------------------------------------------------------------------- | --------------------------------- |
+| Clique na aba sincronizada criava duas entradas no histórico (o primeiro Voltar não funcionava) | Teste E2E de Voltar/Avançar       |
+| Reabrir o tooltip durante a saída o fechava (evento de abertura do Radix)                       | Teste E2E do tooltip              |
+| Fundo do diálogo ignorava `prefers-reduced-motion`                                              | Revisão independente das capturas |
+| Item destrutivo do menu aparecia neutro (classes de cor conflitantes)                           | Revisão independente              |
+| Botão em carregamento com texto a ~2,3:1                                                        | Revisão independente              |
+| Composição contraditória (frequência, histórico e incidente não batiam)                         | Auditoria                         |
+| Ciclos de importação pelo alias `@/` nunca eram detectados pelo lint                            | Sonda durante a correção do lint  |
+
+## Avaliação visual (rubrica)
+
+| Critério                   | v0.3.0 (auto) | v0.3.1 autoavaliação | Revisão independente (2ª leitura) | Por que não é nota máxima                                                             |
+| -------------------------- | ------------- | -------------------- | --------------------------------- | ------------------------------------------------------------------------------------- |
+| Identidade e originalidade | 17/20         | 15/20                | 13/20                             | A faixa diagonal, o título bicolor e o símbolo em ladrilho ainda lembram a referência |
+| Hierarquia e composição    | 14/15         | 12/15                | 12/15                             | Grades 2+1; abertura num formato conhecido                                            |
+| Tipografia e legibilidade  | 9/10          | 8/10                 | 8/10                              | Rótulos de 12 px nos eixos; quebras de rótulo em 768 px                               |
+| Consistência e acabamento  | 9/10          | 8/10                 | 7/10                              | Botão principal azul-noite próximo do visor azul-noite                                |
+| Usabilidade                | 13/15         | 12/15                | 11/15                             | Menu lateral não marca a seção atual; galeria muito longa                             |
+| Responsividade             | 9/10          | 8/10                 | 7/10                              | Colunas da jornada irregulares em 768 px; minisséries desalinhadas em 390 px          |
+| Clareza da comunicação     | 9/10          | 9/10                 | 8/10                              | "Disponibilidade" e "concluíram a jornada" são a mesma medida com dois nomes          |
+| Acessibilidade             | 4/5           | 4/5                  | 4/5                               | Sem leitor de tela real e sem Firefox                                                 |
+| Microinterações            | 4/5           | 4/5                  | não avaliável por imagens         | Não verificadas em dispositivos físicos                                               |
+| **Total**                  | **88/100**    | **80/100**           | **70/95** (1ª leitura: 63/95)     |                                                                                       |
+
+A autoavaliação da v0.3.0 (88) e a da v0.3.1 (80) usam régua diferente: a v0.3.1 foi revisada
+contra o padrão pedido agora (referência Stripe), por um revisor independente que não recebeu a
+nota-alvo. A diferença visual entre as versões está nas comparações lado a lado. **A aprovação
+visual pertence ao proprietário.**
+
+## Pendências e limitações
+
+- Metas de LCP e TBT da galeria interna não atingidas (decisão pendente, ver acima).
+- Firefox BLOCKED neste Windows; leitor de tela real NOT TESTED.
+- Menu lateral da galeria sem marcação da seção atual: a versão só com CSS (`:target-current`)
+  gerava avisos no otimizador de CSS do build e foi retirada; a versão com JavaScript exigiria um
+  quinto Client Component.
+- CI não executada para a v0.3.1 (push não autorizado). A suíte `test:e2e:engines` não está na CI.
+- A página pública continua temporária (a landing é a Etapa 04); recebeu só tokens, marca e a
+  faixa decorativa.
+
+---
+
+## Histórico — v0.3.0 (Etapas 02 e 03)
 
 Todos os gates obrigatórios foram verificados com evidência medida nesta execução. A rubrica
 visual é autoavaliação e ficou em 88/100, abaixo da meta de 90: a aprovação de design depende da
 revisão externa. A Etapa 04 **não** foi iniciada.
 
-## Escopo entregue
+### Escopo entregue
 
 - **Etapa 02 — identidade:** símbolo, wordmark, assinatura, versões reversa e monocromáticas,
   favicon (`docs/brand/`, `app/icon.svg`), paleta institucional e semântica, sistema tipográfico,
@@ -26,7 +155,7 @@ revisão externa. A Etapa 04 **não** foi iniciada.
 - Fora do escopo e não implementado: landing page definitiva, autenticação, scanner, domínio,
   dashboard funcional, tema escuro completo.
 
-## Gates obrigatórios
+### Gates obrigatórios
 
 | Gate                                                   | Meta          | Resultado                                          | Estado |
 | ------------------------------------------------------ | ------------- | -------------------------------------------------- | ------ |
@@ -49,7 +178,7 @@ revisão externa. A Etapa 04 **não** foi iniciada.
 | Identidade visual / design system                      | implementados | implementados                                      | OK     |
 | Inspeção visual em navegador real                      | realizada     | realizada (ciclo abaixo)                           | OK     |
 
-## Acessibilidade
+### Acessibilidade
 
 | Requisito                                          | Resultado | Como foi verificado                                        |
 | -------------------------------------------------- | --------- | ---------------------------------------------------------- |
@@ -67,7 +196,7 @@ revisão externa. A Etapa 04 **não** foi iniciada.
 Não declaramos conformidade integral com o WCAG 2.2: leitores de tela reais, Firefox e WebKit
 não foram testados.
 
-## Client Components (4)
+### Client Components (4)
 
 | Arquivo                           | Justificativa                                                          |
 | --------------------------------- | ---------------------------------------------------------------------- |
@@ -78,7 +207,7 @@ não foram testados.
 
 A página pública não carrega nenhum deles. Não há barrel files nem providers globais.
 
-## Dependências adicionadas
+### Dependências adicionadas
 
 | Pacote                          | Versão | Motivo                                            |
 | ------------------------------- | ------ | ------------------------------------------------- |
@@ -90,7 +219,7 @@ A página pública não carrega nenhum deles. Não há barrel files nem provider
 Fontes (OFL 1.1) versionadas como arquivos, sem pacote. Justificativas em
 [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md).
 
-## Inspeção visual
+### Inspeção visual
 
 Navegador real (Chromium do Playwright e o navegador do app), build de produção, larguras 390,
 768, 1024 e 1440 px. Evidências em [docs/quality/evidence/v0.3.0](docs/quality/evidence/v0.3.0/).
@@ -111,7 +240,7 @@ Defeitos achados pelos testes e corrigidos: o diálogo deixava o foco sair para 
 navegador (ciclo de Tab adicionado); `aria-label` em `div` sem papel; nomes de landmark
 repetidos; nome acessível "interna(opcional)" sem espaço.
 
-## Rubrica visual (autoavaliação — não é aprovação)
+### Rubrica visual (autoavaliação — não é aprovação)
 
 | Critério                   | Nota       | Evidência e limitações                                                                                                                                                                                             |
 | -------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -126,7 +255,7 @@ repetidos; nome acessível "interna(opcional)" sem espaço.
 | Microinterações            | 4/5        | Contidas e com propósito (entrada de diálogo e menu, switch). Contra: sem transição de saída.                                                                                                                      |
 | **Total**                  | **88/100** | Abaixo da meta de 90.                                                                                                                                                                                              |
 
-## Pendências e limitações
+### Pendências e limitações
 
 - **Meta visual de 90/100 não atingida na autoavaliação.** Caminhos concretos: transição de saída
   em diálogo e menu, abas sincronizadas com a URL, indicador de rolagem na lista de abas e revisão
@@ -139,6 +268,8 @@ repetidos; nome acessível "interna(opcional)" sem espaço.
 - O Lighthouse da galeria registra SEO 63 por causa do `noindex` intencional.
 - `pnpm lint` passou de 14,6 s para 62,4 s com o volume de TSX analisado com tipos.
 - As pendências da v0.1.0 continuam válidas (histórico abaixo).
+
+---
 
 ---
 

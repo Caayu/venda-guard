@@ -1,0 +1,395 @@
+{
+  "version": "0.3.1",
+  "measuredAt": "2026-12-02T04:25:05.834Z",
+  "environment": {
+    "os": "Windows 11 Pro (10.0.26300, x64)",
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "logicalCores": 16,
+    "totalMemoryGb": 31.9,
+    "freeMemoryGbAtStart": 16,
+    "node": "v24.12.0",
+    "packageManager": "pnpm@10.28.2",
+    "next": "16.4.6",
+    "react": "19.3.1"
+  },
+  "timings": {
+    "note": "Uma execução por comando, caches quentes (node_modules instalado, execução anterior recente). Não comparar com medições a frio.",
+    "formatCheckMs": 2027,
+    "lintMs": 16933,
+    "typecheckMs": 4798,
+    "unitTestsWithCoverageMs": 2097,
+    "buildMs": 6088,
+    "e2eTestsMs": 31446
+  },
+  "tests": {
+    "unitAndIntegration": {
+      "total": 210,
+      "passed": 209,
+      "failed": 0,
+      "skipped": 1
+    },
+    "e2e": {
+      "total": 126,
+      "passed": 125,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1
+    }
+  },
+  "coverage": {
+    "note": "Cobertura de testes unitários/integração sobre apps/*/src e packages/*/src, excluindo componentes apresentacionais (.tsx do App Router). Ainda não existe código de domínio.",
+    "linesPct": 95.25,
+    "statementsPct": 94.83,
+    "functionsPct": 93.05,
+    "branchesPct": 96.59
+  },
+  "clientComponents": {
+    "ownClientComponents": 4,
+    "pagesAndLayoutsWithUseClient": 0,
+    "files": [
+      "apps/web/src/components/ui/dialog.tsx",
+      "apps/web/src/components/ui/dropdown-menu.tsx",
+      "apps/web/src/components/ui/tabs.tsx",
+      "apps/web/src/components/ui/tooltip.tsx"
+    ]
+  },
+  "dependencyAudit": {
+    "command": "pnpm audit",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    },
+    "dependencies": 769
+  },
+  "infrastructure": {
+    "note": "Conectividade real via DATABASE_URL e REDIS_URL do ambiente no momento da medição. `validated` só é verdadeiro quando os dois serviços respondem a escrita e leitura.",
+    "command": "pnpm infra:check",
+    "validated": true,
+    "exitCode": 0,
+    "output": [
+      "[OK] PostgreSQL (DATABASE_URL)",
+      "  - versão: PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit",
+      "  - escrita e leitura: confirmadas",
+      "  - limpeza dos registros de teste: confirmada",
+      "[OK] Redis (REDIS_URL)",
+      "  - versão (API): 7.2.5",
+      "  - escrita e leitura: confirmadas",
+      "  - limpeza dos registros de teste: confirmada",
+      "  - operações exigidas por filas (BullMQ): 12 de 12 — EVAL (Lua com cjson e cmsgpack), SCRIPT LOAD + EVALSHA, HMGET, ZRANGEBYSCORE, BZPOPMIN, MULTI/EXEC, LMOVE, BLMOVE, XLEN, XREAD, XTRIM, CLIENT SETNAME",
+      "  - maxmemory-policy: noeviction",
+      "Infraestrutura acessível."
+    ]
+  },
+  "lighthouse": {
+    "version": "13.6.0",
+    "runs": 3,
+    "mode": "CLI, Chrome headless (--headless=new), perfil temporário limpo a cada execução",
+    "target": "build de produção (next start) em 127.0.0.1",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "benchmarkIndexPerRun": [
+      3744.5,
+      3626.5,
+      3555
+    ],
+    "formFactor": "mobile",
+    "throttlingMethod": "simulate",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "results": {
+      "performance": {
+        "runs": [
+          100,
+          100,
+          100
+        ],
+        "median": 100
+      },
+      "accessibility": {
+        "runs": [
+          100,
+          100,
+          100
+        ],
+        "median": 100
+      },
+      "bestPractices": {
+        "runs": [
+          100,
+          100,
+          100
+        ],
+        "median": 100
+      },
+      "seo": {
+        "runs": [
+          100,
+          100,
+          100
+        ],
+        "median": 100
+      },
+      "firstContentfulPaintMs": {
+        "runs": [
+          771,
+          766,
+          768
+        ],
+        "median": 768
+      },
+      "largestContentfulPaintMs": {
+        "runs": [
+          771,
+          766,
+          768
+        ],
+        "median": 768
+      },
+      "totalBlockingTimeMs": {
+        "runs": [
+          40,
+          36,
+          37
+        ],
+        "median": 37
+      },
+      "cumulativeLayoutShift": {
+        "runs": [
+          0,
+          0,
+          0
+        ],
+        "median": 0
+      },
+      "speedIndexMs": {
+        "runs": [
+          969,
+          868,
+          859
+        ],
+        "median": 868
+      },
+      "consoleErrors": {
+        "runs": [
+          0,
+          0,
+          0
+        ],
+        "median": 0
+      }
+    }
+  },
+  "initialJavaScript": {
+    "note": "rawBytes = tamanho descomprimido; compressedBodyBytes = corpo HTTP comprimido medido por requisição direta; observedTransferBytes = transferência registrada pelo Chrome (corpo + headers) na 1ª execução do Lighthouse.",
+    "requestCount": 6,
+    "rawBytes": 464988,
+    "compressedBodyBytes": 138173,
+    "observedTransferBytes": 143885,
+    "files": [
+      {
+        "path": "/_next/static/chunks/04b7n4oih41y9.js",
+        "rawBytes": 13396,
+        "compressedBodyBytes": 3696,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 4636
+      },
+      {
+        "path": "/_next/static/chunks/0zbhn2qxa5a38.js",
+        "rawBytes": 30430,
+        "compressedBodyBytes": 8217,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 9158
+      },
+      {
+        "path": "/_next/static/chunks/3kv_s84ibq9ve.js",
+        "rawBytes": 229275,
+        "compressedBodyBytes": 71743,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 72727
+      },
+      {
+        "path": "/_next/static/chunks/1f9cg67tmj78g.js",
+        "rawBytes": 160182,
+        "compressedBodyBytes": 44285,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 45251
+      },
+      {
+        "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+        "rawBytes": 9974,
+        "compressedBodyBytes": 3905,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 4845
+      },
+      {
+        "path": "/_next/static/chunks/2qz7vnlxu0tz8.js",
+        "rawBytes": 21731,
+        "compressedBodyBytes": 6327,
+        "contentEncoding": "gzip",
+        "observedTransferBytes": 7268
+      }
+    ]
+  },
+  "screenshots": {
+    "browserVersion": "159.0.8154.6",
+    "consoleIssues": []
+  },
+  "designSystemGallery": {
+    "note": "Rota interna /design-system, servida só com DESIGN_GALLERY=enabled em loopback. Medida para registro; não é página pública e não usa o orçamento de JavaScript da landing page.",
+    "lighthouse": {
+      "performance": {
+        "runs": [
+          94,
+          99,
+          98
+        ],
+        "median": 98
+      },
+      "accessibility": {
+        "runs": [
+          100,
+          100,
+          100
+        ],
+        "median": 100
+      },
+      "bestPractices": {
+        "runs": [
+          100,
+          100,
+          100
+        ],
+        "median": 100
+      },
+      "seo": {
+        "runs": [
+          63,
+          63,
+          63
+        ],
+        "median": 63
+      },
+      "firstContentfulPaintMs": {
+        "runs": [
+          1248,
+          1283,
+          1247
+        ],
+        "median": 1248
+      },
+      "largestContentfulPaintMs": {
+        "runs": [
+          1248,
+          1283,
+          1247
+        ],
+        "median": 1248
+      },
+      "totalBlockingTimeMs": {
+        "runs": [
+          286,
+          129,
+          146
+        ],
+        "median": 146
+      },
+      "cumulativeLayoutShift": {
+        "runs": [
+          0,
+          0,
+          0
+        ],
+        "median": 0
+      },
+      "speedIndexMs": {
+        "runs": [
+          1673,
+          1322,
+          1267
+        ],
+        "median": 1322
+      },
+      "consoleErrors": {
+        "runs": [
+          0,
+          0,
+          0
+        ],
+        "median": 0
+      }
+    },
+    "initialJavaScript": {
+      "note": "rawBytes = tamanho descomprimido; compressedBodyBytes = corpo HTTP comprimido medido por requisição direta; observedTransferBytes = transferência registrada pelo Chrome (corpo + headers) na 1ª execução do Lighthouse.",
+      "requestCount": 7,
+      "rawBytes": 577539,
+      "compressedBodyBytes": 176043,
+      "observedTransferBytes": 182721,
+      "files": [
+        {
+          "path": "/_next/static/chunks/04b7n4oih41y9.js",
+          "rawBytes": 13396,
+          "compressedBodyBytes": 3696,
+          "contentEncoding": "gzip",
+          "observedTransferBytes": 4636
+        },
+        {
+          "path": "/_next/static/chunks/0zbhn2qxa5a38.js",
+          "rawBytes": 30430,
+          "compressedBodyBytes": 8217,
+          "contentEncoding": "gzip",
+          "observedTransferBytes": 9158
+        },
+        {
+          "path": "/_next/static/chunks/3kv_s84ibq9ve.js",
+          "rawBytes": 229275,
+          "compressedBodyBytes": 71743,
+          "contentEncoding": "gzip",
+          "observedTransferBytes": 72727
+        },
+        {
+          "path": "/_next/static/chunks/1f9cg67tmj78g.js",
+          "rawBytes": 160182,
+          "compressedBodyBytes": 44285,
+          "contentEncoding": "gzip",
+          "observedTransferBytes": 45251
+        },
+        {
+          "path": "/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+          "rawBytes": 9974,
+          "compressedBodyBytes": 3905,
+          "contentEncoding": "gzip",
+          "observedTransferBytes": 4845
+        },
+        {
+          "path": "/_next/static/chunks/2qz7vnlxu0tz8.js",
+          "rawBytes": 21731,
+          "compressedBodyBytes": 6327,
+          "contentEncoding": "gzip",
+          "observedTransferBytes": 7268
+        },
+        {
+          "path": "/_next/static/chunks/0bnyyc-1409uf.js",
+          "rawBytes": 112551,
+          "compressedBodyBytes": 37870,
+          "contentEncoding": "gzip",
+          "observedTransferBytes": 38836
+        }
+      ]
+    }
+  }
+}

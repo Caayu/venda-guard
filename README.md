@@ -131,22 +131,23 @@ próximas etapas.
 
 ## Comandos
 
-| Comando              | O que faz                                                         |
-| -------------------- | ----------------------------------------------------------------- |
-| `pnpm dev`           | Web (http://localhost:3000) e worker em modo desenvolvimento      |
-| `pnpm build`         | Build de produção da web                                          |
-| `pnpm lint`          | ESLint, sem tolerância a warnings                                 |
-| `pnpm format:check`  | Verifica a formatação (`pnpm format` corrige)                     |
-| `pnpm typecheck`     | TypeScript em todos os pacotes                                    |
-| `pnpm test`          | Testes unitários e de integração (Vitest)                         |
-| `pnpm test:coverage` | Idem, com relatório de cobertura em `coverage/`                   |
-| `pnpm test:e2e`      | Testes E2E (Playwright) contra o build de produção                |
-| `pnpm check`         | Gate completo: format, lint, tipos, testes, build e E2E           |
-| `pnpm audit:deps`    | Auditoria de vulnerabilidades das dependências                    |
-| `pnpm infra:check`   | Valida a conectividade real com PostgreSQL e Redis                |
-| `pnpm db:local`      | Inicia o Prisma Postgres Local (PGlite)                           |
-| `pnpm infra:up`      | Sobe PostgreSQL e Redis via Docker Compose (opcional)             |
-| `pnpm baseline`      | Mede a baseline quantitativa e grava em `docs/quality/baselines/` |
+| Comando                 | O que faz                                                         |
+| ----------------------- | ----------------------------------------------------------------- |
+| `pnpm dev`              | Web (http://localhost:3000) e worker em modo desenvolvimento      |
+| `pnpm build`            | Build de produção da web                                          |
+| `pnpm lint`             | ESLint, sem tolerância a warnings                                 |
+| `pnpm format:check`     | Verifica a formatação (`pnpm format` corrige)                     |
+| `pnpm typecheck`        | TypeScript em todos os pacotes                                    |
+| `pnpm test`             | Testes unitários e de integração (Vitest)                         |
+| `pnpm test:coverage`    | Idem, com relatório de cobertura em `coverage/`                   |
+| `pnpm test:e2e`         | Testes E2E (Playwright) contra o build de produção                |
+| `pnpm test:e2e:engines` | Interações essenciais (`@engines`) no Firefox e no WebKit         |
+| `pnpm check`            | Gate completo: format, lint, tipos, testes, build e E2E           |
+| `pnpm audit:deps`       | Auditoria de vulnerabilidades das dependências                    |
+| `pnpm infra:check`      | Valida a conectividade real com PostgreSQL e Redis                |
+| `pnpm db:local`         | Inicia o Prisma Postgres Local (PGlite)                           |
+| `pnpm infra:up`         | Sobe PostgreSQL e Redis via Docker Compose (opcional)             |
+| `pnpm baseline`         | Mede a baseline quantitativa e grava em `docs/quality/baselines/` |
 
 ## Execução dos testes
 
