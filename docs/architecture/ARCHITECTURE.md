@@ -1,6 +1,6 @@
 # Arquitetura
 
-Estado em v0.1.0 (Etapa 01). Este documento descreve o que existe; o que é intenção futura está
+Estado em v0.3.0 (Etapas 01 a 03). Este documento descreve o que existe; o que é intenção futura está
 marcado como tal.
 
 ## Visão geral
@@ -93,12 +93,28 @@ qualquer uso de recurso exclusivo do PostgreSQL 18 precisa ser testado contra o 
 
 ## Aplicação web
 
-- Next.js App Router, Turbopack, React Server Components. Zero Client Components próprios.
+- Next.js App Router, Turbopack, React Server Components. Quatro Client Components próprios,
+  todos folhas do design system (tabela abaixo); nenhuma página ou layout é client.
+- `/design-system` é a galeria interna, dinâmica (`connection()`), servida só em loopback com
+  `next dev` ou `DESIGN_GALLERY=enabled`; caso contrário, 404. Ver [DESIGN.md](../../DESIGN.md).
 - `/` é estática; `/api/health/live` é dinâmica e responde somente `{"status":"ok"}`.
 - **Liveness × readiness:** o liveness informa apenas que o processo atende HTTP. Não há endpoint
   de readiness porque a web ainda não usa banco nem Redis; ele será criado junto com a primeira
   dependência real, validando-a de fato.
-- Tailwind CSS v4 apenas com a importação base. Sem biblioteca de componentes.
+- Tailwind CSS v4 com tokens semânticos próprios (`app/globals.css`); a paleta padrão foi removida.
+- Design system em `src/components/ui` (fundamentais) e `src/components/monitoring` (identidade
+  do produto). Sem barrel files: cada componente é importado pelo próprio caminho, para que um
+  Client Component nunca arraste outros para o bundle.
+- Fontes servidas pela própria aplicação (`next/font/local`, `src/fonts`), sem requisição externa.
+
+| Client Component                  | Por que precisa de JavaScript                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `components/ui/tooltip.tsx`       | Abertura por hover/foco com atraso, Escape e posicionamento com detecção de colisão.  |
+| `components/ui/dialog.tsx`        | `showModal()` só existe em JS; ciclo de Tab e devolução do foco ao gatilho.           |
+| `components/ui/dropdown-menu.tsx` | Navegação por setas, busca por digitação, Escape, devolução de foco e posicionamento. |
+| `components/ui/tabs.tsx`          | Estado de seleção e tabindex itinerante com setas (padrão WAI-ARIA Tabs).             |
+
+Select, Accordion, Checkbox, Radio e Switch usam elementos nativos e permanecem Server Components.
 
 ## Worker
 
@@ -112,24 +128,28 @@ qualquer uso de recurso exclusivo do PostgreSQL 18 precisa ser testado contra o 
 
 ## Decisões relevantes
 
-| Decisão                                        | Motivo                                                                                                                                                                                                           |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| pnpm workspaces sem Turborepo                  | Três pacotes pequenos; cache de build ainda não compensa a ferramenta extra.                                                                                                                                     |
-| TypeScript 6.0 (não 7.0)                       | `typescript-eslint` 8 exige `<6.1` e `eslint-config-next` depende da API do compilador 6.                                                                                                                        |
-| ESLint 10                                      | O 9 está fora de suporte. O Next.js documenta suporte ao 10 desde `eslint-config-next` 16.4; três plugins transitivos ainda não o declaram em `peerDependencies` (exceção registrada em `pnpm-workspace.yaml`).  |
-| Playwright 1.65.1 (não 1.65.2)                 | A 1.65.2 foi publicada no dia da instalação; a política `minimumReleaseAge` exige 3 dias.                                                                                                                        |
-| Desenvolvimento local sem Docker               | Decisão do responsável pelo produto (2026-12-01): a máquina de desenvolvimento é Windows sem Docker. PostgreSQL e Redis rodam de forma nativa; o Compose permanece para CI e como referência de versões.         |
-| Prisma ORM não configurado; só a CLI           | Não há entidades; um schema agora seria fictício. A CLI `prisma` 7 foi instalada apenas para `prisma dev` (Prisma Postgres Local). O Prisma 8 ainda é release candidate e mudou o comportamento de `prisma dev`. |
-| `pg` e `ioredis` como devDependencies da raiz  | Necessários para validar conectividade real (`pnpm infra:check`). São também os drivers previstos: `pg` para o adaptador do Prisma e `ioredis` para o BullMQ.                                                    |
-| Scripts de instalação do Prisma não executados | `prisma dev` funciona sem eles; menos código de terceiros rodando no `pnpm install`. Reavaliar ao adotar o Prisma ORM.                                                                                           |
-| Sem readiness                                  | Ver acima: não há dependência real para validar.                                                                                                                                                                 |
-| CSP estática com `'unsafe-inline'`             | Nonce força renderização dinâmica de todas as páginas. Ver [SECURITY.md](SECURITY.md).                                                                                                                           |
-| PostgreSQL 18 (não 19)                         | O 19.0 acabou de ser lançado; o 18.7 é a linha estável madura.                                                                                                                                                   |
-| Worker sem build                               | Node.js 24 executa TypeScript nativamente; menos uma ferramenta para manter.                                                                                                                                     |
-| Testes E2E só em Chromium                      | Suficiente para validar a fundação. Firefox e WebKit entram com a primeira interface real (Etapa 04).                                                                                                            |
-| `skipLibCheck: true`                           | Evita falhas causadas por tipos de terceiros; o código próprio continua sob `strict` completo.                                                                                                                   |
+| Decisão                                            | Motivo                                                                                                                                                                                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| pnpm workspaces sem Turborepo                      | Três pacotes pequenos; cache de build ainda não compensa a ferramenta extra.                                                                                                                                                      |
+| TypeScript 6.0 (não 7.0)                           | `typescript-eslint` 8 exige `<6.1` e `eslint-config-next` depende da API do compilador 6.                                                                                                                                         |
+| ESLint 10                                          | O 9 está fora de suporte. O Next.js documenta suporte ao 10 desde `eslint-config-next` 16.4; três plugins transitivos ainda não o declaram em `peerDependencies` (exceção registrada em `pnpm-workspace.yaml`).                   |
+| Playwright 1.65.1 (não 1.65.2)                     | A 1.65.2 foi publicada no dia da instalação; a política `minimumReleaseAge` exige 3 dias.                                                                                                                                         |
+| Desenvolvimento local sem Docker                   | Decisão do responsável pelo produto (2026-12-01): a máquina de desenvolvimento é Windows sem Docker. PostgreSQL e Redis rodam de forma nativa; o Compose permanece para CI e como referência de versões.                          |
+| Prisma ORM não configurado; só a CLI               | Não há entidades; um schema agora seria fictício. A CLI `prisma` 7 foi instalada apenas para `prisma dev` (Prisma Postgres Local). O Prisma 8 ainda é release candidate e mudou o comportamento de `prisma dev`.                  |
+| `pg` e `ioredis` como devDependencies da raiz      | Necessários para validar conectividade real (`pnpm infra:check`). São também os drivers previstos: `pg` para o adaptador do Prisma e `ioredis` para o BullMQ.                                                                     |
+| Scripts de instalação do Prisma não executados     | `prisma dev` funciona sem eles; menos código de terceiros rodando no `pnpm install`. Reavaliar ao adotar o Prisma ORM.                                                                                                            |
+| Sem readiness                                      | Ver acima: não há dependência real para validar.                                                                                                                                                                                  |
+| CSP estática com `'unsafe-inline'`                 | Nonce força renderização dinâmica de todas as páginas. Ver [SECURITY.md](SECURITY.md).                                                                                                                                            |
+| PostgreSQL 18 (não 19)                             | O 19.0 acabou de ser lançado; o 18.7 é a linha estável madura.                                                                                                                                                                    |
+| Worker sem build                                   | Node.js 24 executa TypeScript nativamente; menos uma ferramenta para manter.                                                                                                                                                      |
+| Testes E2E só em Chromium                          | Suficiente para validar a fundação. Firefox e WebKit entram com a primeira interface real (Etapa 04).                                                                                                                             |
+| Radix (Tooltip, DropdownMenu, Tabs), sem shadcn/ui | Os três padrões exigem foco e teclado difíceis de acertar à mão; Radix entrega só o comportamento, sem estilo. Pacotes individuais, não o `radix-ui` completo. shadcn/ui copiaria a aparência padrão que a direção visual proíbe. |
+| `<dialog>` nativo, sem Radix Dialog                | Foco inicial, fundo inerte e Escape são do navegador; menos JavaScript.                                                                                                                                                           |
+| lucide-react                                       | Ícones de interface por import nomeado (tree-shaking), renderizados no servidor, sem JS no cliente. Estados usam formas próprias.                                                                                                 |
+| Funnel Display/Sans e Red Hat Mono (OFL 1.1)       | Licença compatível com uso comercial; arquivos versionados em `src/fonts` (subconjunto latino, eixo de peso), sem dependência de runtime.                                                                                         |
+| `skipLibCheck: true`                               | Evita falhas causadas por tipos de terceiros; o código próprio continua sob `strict` completo.                                                                                                                                    |
 
-## Stack resolvida (v0.1.0)
+## Stack resolvida (v0.3.0)
 
 Versões exatas, fixadas em `package.json`/`pnpm-workspace.yaml` e no `pnpm-lock.yaml`.
 
@@ -142,6 +162,10 @@ Versões exatas, fixadas em `package.json`/`pnpm-workspace.yaml` e no `pnpm-lock
 | TypeScript                    | 6.0.3           | Tipagem estrita                                                                   |
 | Tailwind CSS                  | 4.3.5           | Estilos                                                                           |
 | Zod                           | 4.6.7           | Validação nas fronteiras de confiança                                             |
+| @radix-ui/react-tooltip       | 1.4.1           | Comportamento acessível do Tooltip                                                |
+| @radix-ui/react-dropdown-menu | 2.2.1           | Comportamento acessível do DropdownMenu                                           |
+| @radix-ui/react-tabs          | 1.2.1           | Comportamento acessível das Tabs                                                  |
+| lucide-react                  | 1.83.0          | Ícones de interface (SVG)                                                         |
 | server-only                   | 0.0.1           | Barreira de build contra vazamento de secrets                                     |
 | ESLint                        | 10.16.0         | Lint                                                                              |
 | typescript-eslint             | 8.74.0          | Regras com informação de tipos                                                    |
@@ -162,3 +186,5 @@ Versões exatas, fixadas em `package.json`/`pnpm-workspace.yaml` e no `pnpm-lock
 | Redis                         | 8 (ref. 8.10.3) | Filas futuras: imagem `redis:8.10.3-alpine`, Memurai 4 ou Redis via WSL (API ≥ 7) |
 
 Nenhuma biblioteca de gráficos, animação, autenticação, pagamentos ou estado global foi instalada.
+A `lucide-react` instalada é a 1.83.0, não a 1.85.0: a política `minimumReleaseAge` recusou
+versões publicadas há menos de 3 dias.

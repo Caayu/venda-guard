@@ -10,6 +10,11 @@ export const publicEnvSchema = z.object({
 export const serverEnvSchema = z.object({
   NODE_ENV: nodeEnvSchema,
   DATABASE_URL: postgresUrlSchema,
+  // Galeria interna do design system (/design-system). Desligada por padrão; mesmo
+  // ligada, só é servida em endereço de loopback (ver design-gallery-policy.ts).
+  DESIGN_GALLERY: z
+    .enum(['enabled', 'disabled'], { error: 'deve ser enabled ou disabled' })
+    .default('disabled'),
 })
 
 export type PublicEnv = z.output<typeof publicEnvSchema>

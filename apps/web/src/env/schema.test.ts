@@ -39,7 +39,18 @@ describe('configuração privada da web', () => {
     expect(parseEnv('web:server', serverEnvSchema, fullEnvironment)).toEqual({
       NODE_ENV: 'production',
       DATABASE_URL: 'postgresql://app:senha-privada@db.internal:5432/vendaguard',
+      DESIGN_GALLERY: 'disabled',
     })
+  })
+
+  it('aceita somente enabled ou disabled para DESIGN_GALLERY', () => {
+    expect(
+      parseEnv('web:server', serverEnvSchema, { ...fullEnvironment, DESIGN_GALLERY: 'enabled' })
+        .DESIGN_GALLERY,
+    ).toBe('enabled')
+    expect(() =>
+      parseEnv('web:server', serverEnvSchema, { ...fullEnvironment, DESIGN_GALLERY: 'true' }),
+    ).toThrow(/DESIGN_GALLERY: deve ser enabled ou disabled/)
   })
 
   it('rejeita a ausência de DATABASE_URL', () => {

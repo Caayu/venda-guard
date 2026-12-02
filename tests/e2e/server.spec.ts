@@ -38,3 +38,19 @@ test.describe('headers de segurança', () => {
     })
   }
 })
+
+// O servidor deste projeto usa a configuração de uma implantação pública
+// (DESIGN_GALLERY desligada). A galeria interna não pode ser servida.
+test.describe('galeria do design system no servidor público', () => {
+  for (const path of ['/design-system', '/design-system/', '/design-system?pagina=2']) {
+    test(`${path} responde 404 sem expor o conteúdo da galeria`, async ({ request }) => {
+      const response = await request.get(path)
+      const body = await response.text()
+
+      expect(response.status()).toBe(404)
+      expect(body).toContain('Página não encontrada')
+      expect(body).not.toContain('Componentes de monitoramento')
+      expect(body).not.toContain('Dados demonstrativos')
+    })
+  }
+})

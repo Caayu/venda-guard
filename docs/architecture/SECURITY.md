@@ -1,6 +1,6 @@
 # Segurança
 
-Estado em v0.1.0 (Etapa 01). A aplicação ainda não tem autenticação, banco em uso, entrada de
+Estado em v0.3.0 (Etapas 01 a 03). A aplicação ainda não tem autenticação, banco em uso, entrada de
 usuário nem acesso a URLs externas. Este documento registra **apenas** o que está implementado e
 o que está comprometido para etapas futuras. Não há alegação de proteção além do que está listado.
 
@@ -14,6 +14,7 @@ o que está comprometido para etapas futuras. Não há alegação de proteção 
 | Erros sem valores de variáveis | `EnvValidationError`             | Testes unitários (web, worker e package)                    |
 | `process.env` restrito         | `eslint.config.mjs`              | `pnpm lint`                                                 |
 | Liveness sem detalhes internos | `/api/health/live`               | Testes unitário e E2E                                       |
+| Galeria interna não exposta    | `env/design-gallery-policy.ts`   | Testes unitários; E2E: 404 no servidor público              |
 | Sem header `X-Powered-By`      | `poweredByHeader: false`         | `tests/e2e/server.spec.ts`                                  |
 | `.env` fora do Git             | `.gitignore`                     | Revisão do índice do Git antes de cada commit               |
 | Portas locais só em loopback   | `compose.yaml` (`127.0.0.1:`)    | Job `infra` da CI                                           |
@@ -75,6 +76,14 @@ da Etapa 07.
 - **CI:** usa os mesmos valores descartáveis, declarados no workflow. Não há secrets configurados.
 - **Produção:** ainda não existe. Secrets virão exclusivamente da plataforma (Etapa 19); nenhum
   arquivo `.env` é lido em produção.
+
+### Galeria interna do design system
+
+`/design-system` só é servida quando `NEXT_PUBLIC_APP_URL` é de loopback **e** o servidor é de
+desenvolvimento ou `DESIGN_GALLERY=enabled`. Uma implantação com domínio real responde 404 mesmo
+que a variável seja ligada por engano. A página tem `robots: noindex` e só contém dados
+demonstrativos. Verificado por testes unitários (`design-gallery-policy.test.ts`,
+`design-gallery.test.ts`) e E2E (404 no servidor configurado como público).
 
 ## Limitações atuais
 

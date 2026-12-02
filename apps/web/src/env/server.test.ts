@@ -17,12 +17,14 @@ describe('env/server em ambiente de servidor', () => {
   it('expõe a configuração privada validada a partir de process.env', async () => {
     vi.stubEnv('NODE_ENV', 'production')
     vi.stubEnv('DATABASE_URL', 'postgresql://app:senha@db.internal:5432/vendaguard')
+    vi.stubEnv('DESIGN_GALLERY', undefined)
 
     const { serverEnv } = await import('./server')
 
     expect(serverEnv).toEqual({
       NODE_ENV: 'production',
       DATABASE_URL: 'postgresql://app:senha@db.internal:5432/vendaguard',
+      DESIGN_GALLERY: 'disabled',
     })
   })
 

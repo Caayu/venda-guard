@@ -43,8 +43,12 @@ export default defineConfig({
       exclude: [
         '**/*.test.ts',
         '**/*.d.ts',
-        // Componentes puramente apresentacionais: validados pelos testes E2E.
+        // Componentes puramente apresentacionais: validados pelos testes E2E (QUALITY_GATES.md §2).
         'apps/web/src/app/**/*.tsx',
+        'apps/web/src/components/**/*.tsx',
+        // Dados demonstrativos da galeria e configuração de fontes do next/font: sem lógica.
+        'apps/web/src/app/design-system/_gallery/**',
+        'apps/web/src/fonts/**',
       ],
       reporter: ['text', 'json-summary', 'html'],
       reportsDirectory: path.join(root, 'coverage'),
