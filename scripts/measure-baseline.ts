@@ -22,6 +22,15 @@ const webDir = path.join(root, 'apps/web')
 const port = 3200
 const origin = `http://127.0.0.1:${String(port)}`
 const lighthouseRuns = 3
+const galleryPaths = [
+  '/design-system',
+  '/design-system/identidade',
+  '/design-system/fundamentos',
+  '/design-system/componentes',
+  '/design-system/monitoramento',
+  '/design-system/composicao',
+  '/design-system/textos-longos',
+]
 
 interface NotMeasured {
   status: 'NOT MEASURED'
@@ -187,7 +196,7 @@ async function startProductionServer(): Promise<ChildProcess> {
 // ─── Lighthouse ────────────────────────────────────────────────────────────
 
 function runLighthouse(index: number, outputDir: string, pagePath = '/'): LighthouseReport {
-  const slug = pagePath === '/' ? 'home' : pagePath.replaceAll('/', '')
+  const slug = pagePath === '/' ? 'home' : pagePath.slice(1).replaceAll('/', '-')
   const outputPath = path.join(outputDir, `lighthouse-${slug}-${String(index)}.json`)
   const cli = path.join(root, 'node_modules/lighthouse/cli/index.js')
   const result = spawnSync(
@@ -450,21 +459,27 @@ try {
     screenshots: await captureScreenshots(evidenceDir),
   }
 
-  // Galeria interna do design system: medida separadamente. Reúne todos os componentes e
-  // não representa o custo de uma página comercial; não entra no orçamento de 180 KB.
-  const galleryReports: LighthouseReport[] = []
-  for (let index = 1; index <= lighthouseRuns; index++) {
-    log(`Lighthouse da galeria ${String(index)}/${String(lighthouseRuns)}`)
-    galleryReports.push(runLighthouse(index, rawDir, '/design-system'))
+  // Galeria interna do design system: medida separadamente, rota a rota (uma por seção desde
+  // o encerramento da v0.3.1). Não é página comercial; não entra no orçamento de 180 KB.
+  const galleryRoutes: Record<string, unknown> = {}
+  for (const route of galleryPaths) {
+    const galleryReports: LighthouseReport[] = []
+    for (let index = 1; index <= lighthouseRuns; index++) {
+      log(`Lighthouse de ${route} ${String(index)}/${String(lighthouseRuns)}`)
+      galleryReports.push(runLighthouse(index, rawDir, route))
+    }
+    const [firstGalleryReport] = galleryReports
+    if (firstGalleryReport === undefined) throw new Error(`nenhuma execução Lighthouse de ${route}`)
+    galleryRoutes[route] = {
+      lighthouse: summarizeRuns(galleryReports),
+      initialJavaScript: await measureInitialJavaScript(firstGalleryReport),
+    }
   }
-  const [firstGalleryReport] = galleryReports
-  if (firstGalleryReport === undefined) throw new Error('nenhuma execução Lighthouse da galeria')
   browserMetrics = {
     ...browserMetrics,
     designSystemGallery: {
-      note: 'Rota interna /design-system, servida só com DESIGN_GALLERY=enabled em loopback. Medida para registro; não é página pública e não usa o orçamento de JavaScript da landing page.',
-      lighthouse: summarizeRuns(galleryReports),
-      initialJavaScript: await measureInitialJavaScript(firstGalleryReport),
+      note: 'Rotas internas /design-system/*, servidas só com DESIGN_GALLERY=enabled em loopback. Medidas para registro e para o gate da galeria (LCP ≤ 1.200 ms, TBT ≤ 100 ms); não são páginas públicas e não usam o orçamento de JavaScript da landing page.',
+      routes: galleryRoutes,
     },
   }
 } finally {

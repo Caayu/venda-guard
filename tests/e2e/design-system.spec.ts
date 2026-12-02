@@ -4,18 +4,28 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { trackPageIssues } from './support/page-issues.ts'
 
 // Galeria do design system, servida pelo servidor `gallery` (DESIGN_GALLERY=enabled).
-// Roda nos projetos gallery-desktop e gallery-mobile.
+// Roda nos projetos gallery-desktop e gallery-mobile. Cada seção é uma rota própria.
 
-const path = '/design-system'
+const routes = {
+  overview: '/design-system',
+  identidade: '/design-system/identidade',
+  fundamentos: '/design-system/fundamentos',
+  componentes: '/design-system/componentes',
+  monitoramento: '/design-system/monitoramento',
+  composicao: '/design-system/composicao',
+  textosLongos: '/design-system/textos-longos',
+} as const
+type Route = (typeof routes)[keyof typeof routes]
+const allRoutes = Object.values(routes)
 
 /**
- * Abre a galeria e espera a rede ficar ociosa: os scripts já carregaram e o React já ligou os
- * handlers. Sem isso, um teste de teclado pode agir sobre o HTML do servidor antes da
+ * Abre uma rota da galeria e espera a rede ficar ociosa: os scripts já carregaram e o React já
+ * ligou os handlers. Sem isso, um teste de teclado pode agir sobre o HTML do servidor antes da
  * hidratação (mais lenta no WebKit) e medir uma corrida, não o componente.
  */
-async function openGallery(page: Page) {
-  await page.goto(path, { waitUntil: 'networkidle' })
-  await expect(page.getByRole('heading', { level: 1, name: 'Design system' })).toBeVisible()
+async function openGallery(page: Page, route: Route) {
+  await page.goto(route, { waitUntil: 'networkidle' })
+  await expect(page.getByRole('heading', { level: 1, name: /Design system/ })).toBeVisible()
 }
 
 /** Espera dois quadros de renderização: eventos de rolagem pendentes já foram entregues. */
@@ -37,88 +47,142 @@ function focusedIsInside(container: Locator) {
   return container.evaluate((element) => element.contains(document.activeElement))
 }
 
-test.describe('galeria: carregamento e acessibilidade', () => {
-  test(
-    'carrega sem erros de console, exceções ou falhas de rede',
-    { tag: '@engines' },
-    async ({ page }) => {
-      const issues = trackPageIssues(page)
+for (const route of allRoutes) {
+  test.describe(`galeria ${route}: carregamento e acessibilidade`, () => {
+    test(
+      'carrega sem erros de console, exceções ou falhas de rede',
+      { tag: '@engines' },
+      async ({ page }) => {
+        const issues = trackPageIssues(page)
 
-      const response = await page.goto(path, { waitUntil: 'networkidle' })
+        const response = await page.goto(route, { waitUntil: 'networkidle' })
 
-      expect(response?.status()).toBe(200)
-      expect(issues).toEqual([])
-    },
-  )
+        expect(response?.status()).toBe(200)
+        expect(issues).toEqual([])
+      },
+    )
 
-  test('não é indexável', async ({ page }) => {
-    await openGallery(page)
+    test('não é indexável', async ({ page }) => {
+      await openGallery(page, route)
 
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    })
+
+    test('não possui violações detectáveis pelo axe', { tag: '@engines' }, async ({ page }) => {
+      await openGallery(page, route)
+
+      const results = await new AxeBuilder({ page }).analyze()
+
+      expect(
+        results.violations.map((violation) => `${violation.id} (${String(violation.impact)})`),
+      ).toEqual([])
+    })
+
+    test('todo elemento interativo tem nome acessível', { tag: '@engines' }, async ({ page }) => {
+      await openGallery(page, route)
+
+      const unnamed = await page
+        .locator('button, a[href], input, select, textarea, summary, [role="tab"]')
+        .evaluateAll((elements) =>
+          elements
+            .filter((element) => {
+              const labelledBy = element.getAttribute('aria-labelledby')
+              const control =
+                element instanceof HTMLInputElement ||
+                element instanceof HTMLSelectElement ||
+                element instanceof HTMLTextAreaElement
+                  ? element
+                  : null
+              const name =
+                element.getAttribute('aria-label') ??
+                (labelledBy === null ? null : document.getElementById(labelledBy)?.textContent) ??
+                (control === null
+                  ? element.textContent
+                  : Array.from(control.labels ?? [], (label) => label.textContent).join(' '))
+              return name.trim() === ''
+            })
+            .map((element) => element.outerHTML.slice(0, 120)),
+        )
+
+      expect(unnamed).toEqual([])
+    })
+
+    test('alvos de interação têm pelo menos 24 × 24 px', async ({ page }) => {
+      await openGallery(page, route)
+
+      // Exceção do critério 2.5.8: links dentro de frases (trilha de navegação, texto corrido).
+      const small = await page
+        .locator(
+          'main button, main [role="tab"], main summary, main select, main input, main nav[aria-label="Paginação"] a',
+        )
+        .evaluateAll((elements) =>
+          elements
+            .filter((element) => {
+              const target =
+                element instanceof HTMLInputElement &&
+                (element.type === 'checkbox' || element.type === 'radio')
+                  ? (element.closest('label') ?? element)
+                  : element
+              const rect = target.getBoundingClientRect()
+              return rect.width > 0 && (rect.width < 24 || rect.height < 24)
+            })
+            .map((element) => element.outerHTML.slice(0, 120)),
+        )
+
+      expect(small).toEqual([])
+    })
+  })
+}
+
+test.describe('galeria: navegação entre seções', () => {
+  test('a navegação marca a seção atual em cada rota', async ({ page }) => {
+    for (const route of allRoutes) {
+      await page.goto(route)
+      const nav = page.getByRole('navigation', { name: 'Seções da galeria' })
+      const current = nav.locator('[aria-current="page"]')
+      // Exatamente um item atual, e ele aponta para a própria rota.
+      await expect(current).toHaveCount(1)
+      await expect(current).toHaveAttribute('href', route)
+      await expect(nav.getByRole('link')).toHaveCount(allRoutes.length)
+    }
   })
 
-  test('não possui violações detectáveis pelo axe', { tag: '@engines' }, async ({ page }) => {
-    await openGallery(page)
+  test('cada seção abre pela navegação, com o próprio título', async ({ page }) => {
+    await openGallery(page, routes.overview)
+    const nav = page.getByRole('navigation', { name: 'Seções da galeria' })
 
-    const results = await new AxeBuilder({ page }).analyze()
+    await nav.getByRole('link', { name: 'Composição' }).click()
+    await expect(page).toHaveURL(new RegExp(`${routes.composicao}$`))
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Composição de referência' }),
+    ).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'Composição' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
 
-    expect(
-      results.violations.map((violation) => `${violation.id} (${String(violation.impact)})`),
-    ).toEqual([])
+    await nav.getByRole('link', { name: 'Identidade' }).click()
+    await expect(page).toHaveURL(new RegExp(`${routes.identidade}$`))
+    await expect(page.getByRole('heading', { level: 2, name: 'Identidade' })).toBeVisible()
   })
 
-  test('todo elemento interativo tem nome acessível', { tag: '@engines' }, async ({ page }) => {
-    await openGallery(page)
+  test('a visão geral lista todas as seções', async ({ page }) => {
+    await openGallery(page, routes.overview)
+    const list = page.getByRole('region', { name: 'Seções' }).getByRole('listitem')
 
-    const unnamed = await page
-      .locator('button, a[href], input, select, textarea, summary, [role="tab"]')
-      .evaluateAll((elements) =>
-        elements
-          .filter((element) => {
-            const labelledBy = element.getAttribute('aria-labelledby')
-            const control =
-              element instanceof HTMLInputElement ||
-              element instanceof HTMLSelectElement ||
-              element instanceof HTMLTextAreaElement
-                ? element
-                : null
-            const name =
-              element.getAttribute('aria-label') ??
-              (labelledBy === null ? null : document.getElementById(labelledBy)?.textContent) ??
-              (control === null
-                ? element.textContent
-                : Array.from(control.labels ?? [], (label) => label.textContent).join(' '))
-            return name.trim() === ''
-          })
-          .map((element) => element.outerHTML.slice(0, 120)),
-      )
-
-    expect(unnamed).toEqual([])
+    await expect(list).toHaveCount(allRoutes.length - 1)
+    for (const route of allRoutes.filter((item) => item !== routes.overview)) {
+      await expect(page.locator(`main section a[href="${route}"]`)).toHaveCount(1)
+    }
   })
 
-  test('alvos de interação têm pelo menos 24 × 24 px', async ({ page }) => {
-    await openGallery(page)
+  test('uma seção inexistente responde 404', async ({ page }) => {
+    const response = await page.goto('/design-system/secao-inexistente')
 
-    // Exceção do critério 2.5.8: links dentro de frases (trilha de navegação, texto corrido).
-    const small = await page
-      .locator(
-        'main button, main [role="tab"], main summary, main select, main input, main nav[aria-label="Paginação"] a',
-      )
-      .evaluateAll((elements) =>
-        elements
-          .filter((element) => {
-            const target =
-              element instanceof HTMLInputElement &&
-              (element.type === 'checkbox' || element.type === 'radio')
-                ? (element.closest('label') ?? element)
-                : element
-            const rect = target.getBoundingClientRect()
-            return rect.width > 0 && (rect.width < 24 || rect.height < 24)
-          })
-          .map((element) => element.outerHTML.slice(0, 120)),
-      )
-
-    expect(small).toEqual([])
+    expect(response?.status()).toBe(404)
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Página não encontrada' }),
+    ).toBeVisible()
   })
 })
 
@@ -126,7 +190,7 @@ test.describe('galeria: botões', () => {
   test('botão em carregamento fica desabilitado, ocupado e informa o progresso', async ({
     page,
   }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const loading = page.getByRole('button', { name: 'Salvando…' })
     await expect(loading).toBeDisabled()
@@ -142,7 +206,7 @@ test.describe('galeria: botões', () => {
       testInfo.project.name !== 'gallery-mobile',
       'A preferência de 44 × 44 px vale para a interface móvel; no desktop o mínimo é 24 px.',
     )
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     for (const name of ['Iniciar verificação', 'Exportar relatório', 'Pausar alertas']) {
       const box = await page.getByRole('button', { name, exact: true }).first().boundingBox()
@@ -153,7 +217,7 @@ test.describe('galeria: botões', () => {
 
 test.describe('galeria: formulários', () => {
   test('campos são ligados ao rótulo, à dica e ao erro', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const url = page.getByLabel('Endereço da loja')
     await expect(url).toHaveAttribute('type', 'url')
@@ -171,7 +235,7 @@ test.describe('galeria: formulários', () => {
   })
 
   test('select nativo aceita escolha pelo teclado', { tag: '@engines' }, async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const select = page.getByLabel('Frequência de verificação')
     await expect(select).toHaveValue('15')
@@ -182,7 +246,7 @@ test.describe('galeria: formulários', () => {
   })
 
   test('radio, checkbox e switch respondem ao teclado', { tag: '@engines' }, async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const group = page.getByRole('group', { name: 'Canal de alerta' })
     await group.getByRole('radio', { name: 'E-mail' }).focus()
@@ -210,7 +274,7 @@ test.describe('galeria: sobreposições', () => {
     'diálogo prende o foco, fecha com Escape e devolve o foco',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
 
       const trigger = page
         .getByRole('button', { name: 'Pausar monitoramento', exact: true })
@@ -245,7 +309,7 @@ test.describe('galeria: sobreposições', () => {
   )
 
   test('ações do rodapé fecham o diálogo e devolvem o foco', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const trigger = page.getByRole('button', { name: 'Editar destinatários' })
     await trigger.click()
@@ -261,7 +325,7 @@ test.describe('galeria: sobreposições', () => {
     'a página ao fundo fica inerte enquanto o diálogo está aberto',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
 
       await page.getByRole('button', { name: 'Editar destinatários' }).click()
       await expect(page.getByRole('dialog', { name: 'Destinatários dos alertas' })).toBeVisible()
@@ -282,7 +346,7 @@ test.describe('galeria: sobreposições', () => {
     'menu suspenso navega com setas, fecha com Escape e devolve o foco',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
 
       const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
       await trigger.focus()
@@ -305,7 +369,7 @@ test.describe('galeria: sobreposições', () => {
   )
 
   test('menu suspenso marca itens indisponíveis', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     await page.getByRole('button', { name: 'Mais opções da loja' }).click()
 
@@ -318,7 +382,7 @@ test.describe('galeria: sobreposições', () => {
     'tooltip aparece com o foco do teclado e some com Escape',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
 
       // O Radix só abre o tooltip com foco de teclado (:focus-visible), não com foco por script.
       const button = page.getByRole('button', { name: 'Pausar alertas', exact: true })
@@ -345,7 +409,7 @@ test.describe('galeria: navegação', () => {
     'abas alternam com as setas e mostram o painel correspondente',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
 
       const tablist = page.getByRole('tablist', { name: 'Detalhes do monitor' })
       const first = tablist.getByRole('tab', { name: /Incidentes/ })
@@ -367,7 +431,7 @@ test.describe('galeria: navegação', () => {
     'acordeão abre com o teclado e mantém um item aberto por vez',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
 
       const first = page.locator('summary', { hasText: 'Como o VendaGuard verifica a loja?' })
       const second = page.locator('summary', {
@@ -384,7 +448,7 @@ test.describe('galeria: navegação', () => {
   )
 
   test('paginação e trilha marcam a página atual', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const pagination = page.getByRole('navigation', { name: 'Paginação' })
     await expect(pagination.locator('[aria-current="page"]')).toContainText('6')
@@ -401,7 +465,7 @@ test.describe('galeria: navegação', () => {
     'o link de pular conteúdo é o primeiro foco e leva ao conteúdo',
     { tag: '@engines' },
     async ({ page, browserName }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
 
       const skip = page.getByRole('link', { name: 'Pular para o conteúdo' })
       if (browserName === 'webkit') {
@@ -423,7 +487,7 @@ test.describe('galeria: navegação', () => {
 
 test.describe('galeria: componentes de monitoramento', () => {
   test('a jornada resume o resultado em texto, além da forma e da cor', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.monitoramento)
 
     const interrupted = page.getByRole('region', { name: 'Compra com Pix' }).first()
     await expect(interrupted).toContainText('Jornada interrompida em Checkout.')
@@ -440,7 +504,7 @@ test.describe('galeria: componentes de monitoramento', () => {
   })
 
   test('cada estado usa uma forma distinta', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.monitoramento)
 
     const shapes = await page.locator('#monitoramento svg[data-status]').evaluateAll((glyphs) => {
       const byStatus = new Map<string, Set<string>>()
@@ -461,14 +525,19 @@ test.describe('galeria: componentes de monitoramento', () => {
   })
 
   test('a faixa de disponibilidade tem alternativa textual completa', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.monitoramento)
 
     await expect(
       page.getByRole('img', {
         name: '48 verificações: 41 operacionais, 4 com degradação, 2 falhas e 1 inconclusiva.',
       }),
     ).toHaveCount(1)
+    await expect(page.locator('#monitoramento')).toContainText(
+      '95,74% das verificações conclusivas concluíram a jornada',
+    )
+
     // A composição conta a mesma história do incidente aberto: 4 falhas seguidas no fim.
+    await openGallery(page, routes.composicao)
     await expect(
       page.locator('#composicao').getByRole('img', {
         name: '48 verificações: 40 operacionais, 3 com degradação, 4 falhas e 1 inconclusiva.',
@@ -477,13 +546,10 @@ test.describe('galeria: componentes de monitoramento', () => {
     await expect(page.locator('#composicao')).toContainText(
       '91,49% das verificações conclusivas concluíram a jornada',
     )
-    await expect(page.locator('#monitoramento')).toContainText(
-      '95,74% das verificações conclusivas concluíram a jornada',
-    )
   })
 
   test('incidentes informam severidade, etapa e consequência por texto', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.monitoramento)
 
     const open = page
       .getByRole('article', { name: 'Cálculo de frete indisponível no checkout' })
@@ -503,11 +569,13 @@ test.describe('galeria: componentes de monitoramento', () => {
   })
 
   test('dados fictícios são identificados como demonstrativos', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.monitoramento)
 
     await expect(
       page.locator('#monitoramento').getByText('Dados demonstrativos.', { exact: true }),
     ).toBeVisible()
+
+    await openGallery(page, routes.composicao)
     await expect(
       page.locator('#composicao').getByText('Dados demonstrativos.', { exact: true }),
     ).toBeVisible()
@@ -518,7 +586,7 @@ test.describe('galeria com prefers-reduced-motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
   test('animações contínuas param e transições ficam instantâneas', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const spinner = page.locator('#feedback [role="status"] svg').first()
     await expect(spinner).toHaveCSS('animation-name', 'none')
@@ -545,7 +613,7 @@ test.describe('galeria: abas sincronizadas com a URL', () => {
   const tablist = (page: Page) => page.getByRole('tablist', { name: 'Incidentes do monitor' })
 
   test('acesso direto abre a aba pedida e a atualização da página a mantém', async ({ page }) => {
-    await page.goto(`${path}?incidentes=resolvidos`)
+    await page.goto(`${routes.composicao}?incidentes=resolvidos`)
 
     const resolved = tablist(page).getByRole('tab', { name: /Resolvidos/ })
     await expect(resolved).toHaveAttribute('aria-selected', 'true')
@@ -561,7 +629,7 @@ test.describe('galeria: abas sincronizadas com a URL', () => {
     'Voltar e Avançar restauram a aba; outros parâmetros e o fragmento são preservados',
     { tag: '@engines' },
     async ({ page }) => {
-      await page.goto(`${path}?pagina=6#composicao`)
+      await page.goto(`${routes.composicao}?pagina=6#composicao`)
       const open = tablist(page).getByRole('tab', { name: /Em aberto/ })
       const resolved = tablist(page).getByRole('tab', { name: /Resolvidos/ })
       await expect(open).toHaveAttribute('aria-selected', 'true')
@@ -582,7 +650,7 @@ test.describe('galeria: abas sincronizadas com a URL', () => {
 
   test('valor desconhecido na URL cai na aba padrão, sem erro', async ({ page }) => {
     const issues = trackPageIssues(page)
-    await page.goto(`${path}?incidentes=qualquer-coisa`)
+    await page.goto(`${routes.composicao}?incidentes=qualquer-coisa`)
 
     await expect(tablist(page).getByRole('tab', { name: /Em aberto/ })).toHaveAttribute(
       'aria-selected',
@@ -592,7 +660,7 @@ test.describe('galeria: abas sincronizadas com a URL', () => {
   })
 
   test('as setas trocam de aba e atualizam a URL', { tag: '@engines' }, async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.composicao)
 
     await tablist(page)
       .getByRole('tab', { name: /Em aberto/ })
@@ -606,14 +674,14 @@ test.describe('galeria: abas sincronizadas com a URL', () => {
   })
 
   test('abas locais não alteram a URL', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     await page
       .getByRole('tablist', { name: 'Detalhes do monitor' })
       .getByRole('tab', { name: 'Verificações' })
       .click()
 
-    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect(page).toHaveURL(new RegExp(`${routes.componentes}$`))
   })
 })
 
@@ -624,7 +692,7 @@ test.describe('galeria: abas fora da área visível', () => {
     'indica abas escondidas, mantém a ativa visível e não transborda a página',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
       const list = page.getByRole('tablist', { name: 'Detalhes do monitor' })
       const frame = list.locator('..')
       await list.scrollIntoViewIfNeeded()
@@ -661,7 +729,7 @@ test.describe('galeria: saída das sobreposições', () => {
     'o diálogo anima a saída, continua modal e não aceita cliques enquanto fecha',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
       await slowDownMotion(page)
 
       const trigger = page
@@ -688,7 +756,7 @@ test.describe('galeria: saída das sobreposições', () => {
   test('a ação do rodapé define o resultado e o clique no fundo fecha o diálogo', async ({
     page,
   }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
 
     const trigger = page.getByRole('button', { name: 'Pausar monitoramento', exact: true }).first()
     await trigger.click()
@@ -709,7 +777,7 @@ test.describe('galeria: saída das sobreposições', () => {
     'o menu anima a saída sem itens interativos e devolve o foco',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
       await slowDownMotion(page)
 
       const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
@@ -729,7 +797,7 @@ test.describe('galeria: saída das sobreposições', () => {
     'reabrir o menu durante a saída o deixa aberto e interativo',
     { tag: '@engines' },
     async ({ page }) => {
-      await openGallery(page)
+      await openGallery(page, routes.componentes)
       await slowDownMotion(page)
 
       const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
@@ -747,7 +815,7 @@ test.describe('galeria: saída das sobreposições', () => {
   )
 
   test('reabrir o tooltip rapidamente pelo teclado o mantém visível', async ({ page }) => {
-    await openGallery(page)
+    await openGallery(page, routes.componentes)
     const button = page.getByRole('button', { name: 'Pausar alertas', exact: true })
     await button.scrollIntoViewIfNeeded()
     await afterNextFrames(page)

@@ -20,6 +20,8 @@ import { chromium, type Browser, type Page } from '@playwright/test'
 
 const quality = 82
 const gallery = '/design-system'
+// Cada seção da galeria vive numa rota própria desde o encerramento da v0.3.1.
+const section = (slug: string) => `${gallery}/${slug}`
 
 interface Shot {
   name: string
@@ -39,24 +41,34 @@ const shots: Shot[] = [
   ...allWidths.map((width) => ({
     name: `composicao-${String(width)}`,
     width,
-    path: gallery,
+    path: section('composicao'),
     selector: '#composicao',
   })),
   ...([390, 768, 1440, 1920] as const).map((width) => ({
     name: `monitoramento-${String(width)}`,
     width,
-    path: gallery,
+    path: section('monitoramento'),
     selector: '#monitoramento',
   })),
-  { name: 'identidade-1440', width: 1440, path: gallery, selector: '#identidade' },
-  { name: 'fundamentos-1440', width: 1440, path: gallery, selector: '#fundamentos' },
-  { name: 'componentes-1440', width: 1440, path: gallery, selector: '#componentes' },
-  { name: 'componentes-390', width: 390, path: gallery, selector: '#componentes' },
+  { name: 'identidade-1440', width: 1440, path: section('identidade'), selector: '#identidade' },
+  {
+    name: 'fundamentos-1440',
+    width: 1440,
+    path: section('fundamentos'),
+    selector: '#fundamentos',
+  },
+  {
+    name: 'componentes-1440',
+    width: 1440,
+    path: section('componentes'),
+    selector: '#componentes',
+  },
+  { name: 'componentes-390', width: 390, path: section('componentes'), selector: '#componentes' },
   { name: 'galeria-topo-1440', width: 1440, path: gallery, viewportOnly: true },
   {
     name: 'dialogo-1440',
     width: 1440,
-    path: gallery,
+    path: section('componentes'),
     viewportOnly: true,
     prepare: async (page) => {
       await page.getByRole('button', { name: 'Pausar monitoramento', exact: true }).first().click()
@@ -66,7 +78,7 @@ const shots: Shot[] = [
   {
     name: 'dialogo-390',
     width: 390,
-    path: gallery,
+    path: section('componentes'),
     viewportOnly: true,
     prepare: async (page) => {
       await page.getByRole('button', { name: 'Editar destinatários' }).click()
@@ -76,7 +88,7 @@ const shots: Shot[] = [
   {
     name: 'menu-1440',
     width: 1440,
-    path: gallery,
+    path: section('componentes'),
     viewportOnly: true,
     prepare: async (page) => {
       const trigger = page.getByRole('button', { name: 'Ações do monitor', exact: true })
@@ -91,7 +103,7 @@ const shots: Shot[] = [
   {
     name: 'abas-390',
     width: 390,
-    path: gallery,
+    path: section('componentes'),
     selector: '#navegacao',
   },
   { name: 'home-1440', width: 1440, path: '/' },

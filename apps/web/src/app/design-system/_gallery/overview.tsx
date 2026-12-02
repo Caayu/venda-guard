@@ -1,23 +1,17 @@
 import { ChevronRight } from 'lucide-react'
+import Link from 'next/link'
 
 import { buttonClasses } from '@/components/ui/button'
 
-import { ComponentsSection } from './components-section'
-import { FoundationsSection } from './foundations-section'
 import { HeroIllustration } from './hero-illustration'
-import { IdentitySection } from './identity-section'
-import { LayoutSection, MonitoringSection, StressSection } from './monitoring-section'
+import { gallerySections } from './sections'
+import { GalleryNav } from './shell'
 
-const sections = [
-  { id: 'identidade', label: 'Identidade' },
-  { id: 'fundamentos', label: 'Fundamentos' },
-  { id: 'componentes', label: 'Componentes' },
-  { id: 'monitoramento', label: 'Monitoramento' },
-  { id: 'composicao', label: 'Composição' },
-  { id: 'textos-longos', label: 'Textos longos' },
-]
-
-export function Gallery() {
+/**
+ * Visão geral da galeria: a abertura editorial e o índice das seções. Cada seção vive na
+ * própria rota (`/design-system/<seção>`), para que nenhuma página carregue o sistema inteiro.
+ */
+export function GalleryOverview() {
   return (
     <>
       {/* Abertura editorial: título em duas tonalidades à esquerda; à direita, a jornada
@@ -51,12 +45,12 @@ export function Gallery() {
               acessibilidade que valem para todos.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <a href="#composicao" className={buttonClasses({ size: 'lg' })}>
+              <Link href="/design-system/composicao" className={buttonClasses({ size: 'lg' })}>
                 Ver a composição de referência
                 <ChevronRight aria-hidden="true" />
-              </a>
-              <a
-                href="#fundamentos"
+              </Link>
+              <Link
+                href="/design-system/fundamentos"
                 className="group inline-flex items-center gap-1 rounded-xs font-medium text-ink-link"
               >
                 Fundamentos
@@ -64,7 +58,7 @@ export function Gallery() {
                   aria-hidden="true"
                   className="size-4 transition-transform duration-(--duration-fast) ease-standard group-hover:translate-x-0.5"
                 />
-              </a>
+              </Link>
             </div>
           </div>
           <div className="hidden w-full sm:flex sm:justify-end">
@@ -74,28 +68,37 @@ export function Gallery() {
       </div>
 
       <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-12 lg:py-16">
-        <nav aria-label="Seções da galeria" className="mb-10 lg:mb-0">
-          <ul className="flex flex-wrap gap-x-1 gap-y-1 lg:sticky lg:top-6 lg:flex-col">
-            {sections.map((section) => (
-              <li key={section.id}>
-                <a
-                  href={`#${section.id}`}
-                  className="block rounded-sm px-2.5 py-2 text-sm font-medium text-ink-muted transition-colors duration-(--duration-fast) hover:bg-hover hover:text-ink lg:-ml-2.5"
+        <div className="mb-10 lg:mb-0">
+          <GalleryNav current="visao-geral" />
+        </div>
+        <section aria-labelledby="secoes-titulo" className="min-w-0">
+          <h2 id="secoes-titulo" className="text-3xl font-medium">
+            Seções
+          </h2>
+          <p className="mt-4 max-w-2xl text-md text-ink-muted">
+            Cada seção é uma página própria, com os componentes reais e os mesmos dados
+            demonstrativos.
+          </p>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {gallerySections.map((section) => (
+              <li key={section.slug} className="flex">
+                <Link
+                  href={`/design-system/${section.slug}`}
+                  className="group flex w-full flex-col rounded-lg bg-surface p-5 shadow-raised ring-1 ring-line/70 transition-shadow duration-(--duration-fast) hover:shadow-floating sm:p-6"
                 >
-                  {section.label}
-                </a>
+                  <span className="flex items-center justify-between gap-3 font-display text-xl font-medium text-ink">
+                    {section.label}
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-5 shrink-0 text-ink-link transition-transform duration-(--duration-fast) ease-standard group-hover:translate-x-0.5"
+                    />
+                  </span>
+                  <span className="mt-2 text-ink-muted">{section.summary}</span>
+                </Link>
               </li>
             ))}
           </ul>
-        </nav>
-        <div className="min-w-0">
-          <IdentitySection />
-          <FoundationsSection />
-          <ComponentsSection />
-          <MonitoringSection />
-          <LayoutSection />
-          <StressSection />
-        </div>
+        </section>
       </div>
     </>
   )

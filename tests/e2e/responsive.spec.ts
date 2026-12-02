@@ -1,14 +1,24 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Varredura de larguras na galeria (todos os componentes, inclusive textos longos em
-// português) e na página pública. Roda no projeto `responsive`, servidor `gallery`.
+// Varredura de larguras em todas as rotas da galeria (todos os componentes, inclusive textos
+// longos em português) e na página pública. Roda no projeto `responsive`, servidor `gallery`.
 //
 // Zoom de 200%: pelo critério 1.4.10 (Reflow) do WCAG, ampliar 200% uma janela de 1280 px
 // equivale a uma viewport de 640 px CSS; 400% equivale a 320 px. As duas larguras estão na
 // lista abaixo e são verificadas da mesma forma.
 
 const widths = [320, 390, 640, 768, 1024, 1440, 1920, 2560]
-const pages = ['/', '/design-system']
+const pages = [
+  '/',
+  '/design-system',
+  '/design-system/identidade',
+  '/design-system/fundamentos',
+  '/design-system/componentes',
+  '/design-system/monitoramento',
+  '/design-system/composicao',
+  '/design-system/textos-longos',
+]
+const dialogPage = '/design-system/componentes'
 
 /**
  * Elementos interativos visíveis fora de regiões com rolagem horizontal intencional
@@ -83,7 +93,7 @@ for (const width of widths) {
     }
 
     test('diálogo cabe na tela e todas as ações ficam alcançáveis', async ({ page }) => {
-      await page.goto('/design-system')
+      await page.goto(dialogPage)
 
       await page.getByRole('button', { name: 'Editar destinatários' }).click()
       const dialog = page.getByRole('dialog', { name: 'Destinatários dos alertas' })
@@ -108,7 +118,7 @@ test.describe('altura reduzida (paisagem em celular)', () => {
   test.use({ viewport: { width: 740, height: 360 } })
 
   test('diálogo rola por dentro sem esconder ações', async ({ page }) => {
-    await page.goto('/design-system')
+    await page.goto(dialogPage)
 
     await page.getByRole('button', { name: 'Editar destinatários' }).click()
     const dialog = page.getByRole('dialog', { name: 'Destinatários dos alertas' })

@@ -1,23 +1,8 @@
-import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { connection } from 'next/server'
+import { requireDesignGallery } from './_gallery/access'
+import { GalleryOverview } from './_gallery/overview'
 
-import { isDesignGalleryEnabled } from '@/env/design-gallery'
-
-import { Gallery } from './_gallery/gallery'
-
-export const metadata: Metadata = {
-  title: 'Design system',
-  robots: { index: false, follow: false },
-}
-
-/**
- * Galeria interna do design system. Avaliada por requisição: o mesmo build serve 404 quando
- * a galeria está desligada (padrão) ou o endereço não é de loopback. Ver
- * env/design-gallery-policy.ts.
- */
+/** Visão geral da galeria interna. Acesso em _gallery/access.ts. */
 export default async function DesignSystemPage() {
-  await connection()
-  if (!isDesignGalleryEnabled()) notFound()
-  return <Gallery />
+  await requireDesignGallery()
+  return <GalleryOverview />
 }
