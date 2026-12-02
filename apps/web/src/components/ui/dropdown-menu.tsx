@@ -32,7 +32,7 @@ interface DropdownMenuProps {
 }
 
 const itemClasses =
-  'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm text-ink outline-none select-none sm:min-h-9 data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent-soft data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-focus [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-ink-muted'
+  'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm outline-none select-none sm:min-h-9 data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-accent-soft data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-focus [&_svg]:size-4 [&_svg]:shrink-0'
 
 export function DropdownMenu({
   triggerLabel,
@@ -54,7 +54,7 @@ export function DropdownMenu({
           align={align}
           sideOffset={6}
           collisionPadding={8}
-          className="z-(--z-dropdown) max-h-(--radix-dropdown-menu-content-available-height) min-w-56 overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-overlay transition-[opacity,translate] duration-(--duration-fast) ease-enter starting:-translate-y-1 starting:opacity-0"
+          className="z-(--z-dropdown) max-h-(--radix-dropdown-menu-content-available-height) min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto rounded-md border border-line bg-surface p-1 shadow-overlay data-[state=closed]:pointer-events-none data-[state=closed]:animate-pop-out data-[state=open]:animate-pop-in"
         >
           {items.map((item) => (
             <MenuEntry key={item.label} item={item} />
@@ -68,7 +68,9 @@ export function DropdownMenu({
 function MenuEntry({ item }: { item: DropdownMenuItem }) {
   const classes = cx(
     itemClasses,
-    item.tone === 'danger' && 'text-danger-ink [&_svg]:text-danger-mark',
+    item.tone === 'danger'
+      ? 'text-danger-ink [&_svg]:text-danger-mark'
+      : 'text-ink [&_svg]:text-ink-muted',
   )
   const content = (
     <>
