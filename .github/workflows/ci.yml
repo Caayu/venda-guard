@@ -82,7 +82,9 @@ jobs:
   engines:
     name: Engines (Firefox e WebKit, interações essenciais)
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # As dependências de sistema do WebKit (GStreamer e afins) são muitas; com o espelho apt
+    # lento, só a instalação passou de 15 min na primeira execução.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
