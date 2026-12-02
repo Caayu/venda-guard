@@ -23,3 +23,9 @@ minimumReleaseAge: 4320
 peerDependencyRules:
   allowedVersions:
     eslint: '10'
+
+# Scripts de instalação deliberadamente NÃO executados. `prisma dev` (Prisma
+# Postgres Local) funciona sem eles; reavaliar quando o Prisma ORM for adotado.
+ignoredBuiltDependencies:
+  - '@prisma/engines'
+  - prisma

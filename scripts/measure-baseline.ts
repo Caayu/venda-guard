@@ -391,12 +391,15 @@ const commands = {
   build: run('pnpm build'),
   e2eTests: run('pnpm test:e2e'),
   audit: run('pnpm audit --json'),
+  infraCheck: run('node --env-file-if-exists=.env scripts/check-infra.ts'),
 }
 
+// `pnpm audit` sai com código ≠ 0 quando encontra vulnerabilidades e o
+// `infra:check` quando um serviço está inacessível: ambos são resultados a
+// registrar na baseline, não falhas de coleta.
+const recordedOnly = new Set(['audit', 'infraCheck'])
 const failed = Object.entries(commands).filter(
-  // `pnpm audit` sai com código ≠ 0 quando encontra vulnerabilidades; isso é
-  // um resultado a registrar, não uma falha de coleta.
-  ([name, result]) => name !== 'audit' && result.exitCode !== 0,
+  ([name, result]) => !recordedOnly.has(name) && result.exitCode !== 0,
 )
 if (failed.length > 0) {
   const names = failed.map(([name]) => name).join(', ')
@@ -491,6 +494,16 @@ const baseline = {
   dependencyAudit: audit.success
     ? { command: 'pnpm audit', ...audit.data.metadata }
     : notMeasured('saída de `pnpm audit --json` em formato inesperado'),
+  infrastructure: {
+    note: 'Conectividade real via DATABASE_URL e REDIS_URL do ambiente no momento da medição. `validated` só é verdadeiro quando os dois serviços respondem a escrita e leitura.',
+    command: 'pnpm infra:check',
+    validated: commands.infraCheck.exitCode === 0,
+    exitCode: commands.infraCheck.exitCode,
+    output: commands.infraCheck.stdout
+      .split('\n')
+      .map((line) => line.trimEnd())
+      .filter((line) => line !== ''),
+  },
   ...browserMetrics,
 }
 

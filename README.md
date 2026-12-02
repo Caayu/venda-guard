@@ -8,11 +8,14 @@ produto. Ver [ROADMAP.md](ROADMAP.md) e [IMPLEMENTATION_STATUS.md](IMPLEMENTATIO
 
 ## Requisitos
 
-| Ferramenta | Versão                                                 |
-| ---------- | ------------------------------------------------------ |
-| Node.js    | 24 LTS (≥ 24.12.0; ver `.node-version`)                |
-| pnpm       | 10.28.2 (fixado em `packageManager`)                   |
-| Docker     | Com Docker Compose v2 — para PostgreSQL e Redis locais |
+| Ferramenta | Versão                                                            |
+| ---------- | ----------------------------------------------------------------- |
+| Node.js    | 24 LTS (≥ 24.12.0; ver `.node-version`)                           |
+| pnpm       | 10.28.2 (fixado em `packageManager`)                              |
+| PostgreSQL | 18 — nativo (ver [Infraestrutura local](#infraestrutura-local))   |
+| Redis      | API 7 ou superior — Memurai (Windows), Redis via WSL ou container |
+
+Docker **não** é necessário para desenvolver. Ele é uma opção, não uma dependência.
 
 ## Stack
 
@@ -33,13 +36,83 @@ O `.env` contém apenas credenciais locais descartáveis e nunca é versionado.
 
 ## Infraestrutura local
 
+O projeto usa PostgreSQL e Redis. As aplicações só conhecem duas variáveis — `DATABASE_URL` e
+`REDIS_URL` — então qualquer combinação das opções abaixo funciona. Depois de configurar, valide:
+
 ```bash
-pnpm infra:up     # sobe PostgreSQL e Redis e aguarda os health checks
+pnpm infra:check   # conecta de verdade, grava, lê e confere versões; sai com 1 se algo falhar
+```
+
+### PostgreSQL
+
+| Opção                                | Uso                                               | `DATABASE_URL`                                                           |
+| ------------------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------ |
+| **PostgreSQL 18 nativo** (principal) | Tudo, inclusive testes de integração e benchmarks | `postgresql://vendaguard:vendaguard_dev_only@127.0.0.1:5432/vendaguard`  |
+| Prisma Postgres Local (PGlite)       | Desenvolvimento e testes isolados                 | `postgres://postgres:postgres@localhost:51214/template1?sslmode=disable` |
+| Docker Compose                       | CI e quem preferir containers                     | igual à opção nativa                                                     |
+
+**Nativo no Windows** (o instalador pede elevação e uma senha para o superusuário `postgres`):
+
+```powershell
+winget install --id PostgreSQL.PostgreSQL.18
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE ROLE vendaguard LOGIN PASSWORD 'vendaguard_dev_only'" -c "CREATE DATABASE vendaguard OWNER vendaguard"
+```
+
+**Prisma Postgres Local** — sem instalação, roda dentro do Node.js:
+
+```bash
+pnpm db:local      # mantém o servidor em primeiro plano; Ctrl+C encerra
+```
+
+Limitações que impedem seu uso como banco de referência:
+
+- É PGlite: **PostgreSQL 17.5** compilado para WebAssembly, enquanto a referência do projeto é o
+  PostgreSQL 18. Recursos exclusivos do 18 não existem nele.
+- Todas as conexões compartilham **uma única sessão**: não serve para testes de concorrência.
+- Não serve para testes de persistência nem para benchmarks de performance.
+- O servidor HTTP auxiliar (porta 51213) escuta em todas as interfaces e não usa HTTPS; use apenas
+  em redes confiáveis.
+
+### Redis
+
+| Opção                         | Uso                           | `REDIS_URL`                                   |
+| ----------------------------- | ----------------------------- | --------------------------------------------- |
+| **Memurai** (nativo, Windows) | Desenvolvimento e testes      | `redis://127.0.0.1:6379`                      |
+| Redis via WSL                 | Desenvolvimento e testes      | `redis://127.0.0.1:6379`                      |
+| Docker Compose                | CI e quem preferir containers | `redis://:vendaguard_dev_only@127.0.0.1:6379` |
+
+```powershell
+# Memurai Developer: gratuito para desenvolvimento, instala como serviço do Windows.
+# A edição Developer encerra após 10 dias de execução contínua; basta reiniciar o serviço.
+winget install --id Memurai.MemuraiDeveloper
+
+# ou Redis dentro do WSL (exige uma distribuição instalada):
+wsl --install -d Ubuntu
+wsl sudo apt-get install --yes redis-server
+wsl sudo service redis-server start
+```
+
+`pnpm infra:check` exige `maxmemory-policy noeviction` (o padrão do Redis e o requisito das filas
+que virão na Etapa 11).
+
+### Docker Compose (opcional)
+
+```bash
+pnpm infra:up     # sobe PostgreSQL 18 e Redis 8 e aguarda os health checks
 pnpm infra:down   # encerra (os dados permanecem em volumes nomeados)
 ```
 
-As portas são publicadas somente em `127.0.0.1`. A aplicação ainda não abre conexões com esses
-serviços; eles estão prontos para as próximas etapas.
+As portas são publicadas somente em `127.0.0.1`. O `compose.yaml` define as versões de referência
+do projeto e é o que a CI utiliza.
+
+### O que não é aceito
+
+SQLite, mocks de banco e Redis em memória **não** substituem testes de integração. Testes de
+integração usam PostgreSQL e Redis reais; benchmarks usam PostgreSQL real na versão de referência.
+Ver [docs/quality/QUALITY_GATES.md](docs/quality/QUALITY_GATES.md).
+
+A aplicação ainda não abre conexões com esses serviços; a infraestrutura fica pronta para as
+próximas etapas.
 
 ## Comandos
 
@@ -55,6 +128,9 @@ serviços; eles estão prontos para as próximas etapas.
 | `pnpm test:e2e`      | Testes E2E (Playwright) contra o build de produção                |
 | `pnpm check`         | Gate completo: format, lint, tipos, testes, build e E2E           |
 | `pnpm audit:deps`    | Auditoria de vulnerabilidades das dependências                    |
+| `pnpm infra:check`   | Valida a conectividade real com PostgreSQL e Redis                |
+| `pnpm db:local`      | Inicia o Prisma Postgres Local (PGlite)                           |
+| `pnpm infra:up`      | Sobe PostgreSQL e Redis via Docker Compose (opcional)             |
 | `pnpm baseline`      | Mede a baseline quantitativa e grava em `docs/quality/baselines/` |
 
 ## Execução dos testes
@@ -81,7 +157,7 @@ scripts/           Medição da baseline
 docs/architecture/ Arquitetura e segurança
 docs/quality/      Gates de qualidade e baselines
 .claude/skills/    Skills de terceiros para agentes, com procedência registrada
-compose.yaml       PostgreSQL e Redis locais
+compose.yaml       PostgreSQL e Redis em containers (opcional; usado pela CI)
 ```
 
 ## Documentação

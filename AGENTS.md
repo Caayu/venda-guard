@@ -58,6 +58,10 @@ a arquitetura, em [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITEC
 - Proibido: `sleep` arbitrário, retries para mascarar instabilidade, assertions desativadas,
   `test.only` e `skip` sem justificativa escrita no próprio teste.
 - Os testes E2E rodam contra o build de produção (`pnpm build && pnpm test:e2e`).
+- Testes de integração usam PostgreSQL e Redis **reais**. Proibido substituí-los por SQLite, mocks
+  de banco ou Redis em memória. O Prisma Postgres Local (PGlite) só vale para desenvolvimento e
+  testes isolados; benchmarks e testes de concorrência ou persistência exigem PostgreSQL real.
+- O desenvolvimento local não pode passar a depender de Docker.
 - Um screenshot não substitui uma inspeção visual: abra a página e olhe.
 
 ## Gates e honestidade dos resultados
@@ -79,5 +83,7 @@ a arquitetura, em [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITEC
 pnpm dev            # web + worker em modo desenvolvimento
 pnpm check          # gate completo: format, lint, tipos, testes+cobertura, build, E2E
 pnpm baseline       # mede e grava docs/quality/baselines/v<versão>.json
-pnpm infra:up       # PostgreSQL e Redis locais (Docker Compose)
+pnpm infra:check    # valida a conectividade real com PostgreSQL e Redis
+pnpm db:local       # Prisma Postgres Local (PGlite), alternativa opcional
+pnpm infra:up       # PostgreSQL e Redis via Docker Compose (opcional)
 ```

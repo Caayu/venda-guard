@@ -111,19 +111,61 @@ Regras:
 - Métrica que não pôde ser coletada é registrada como `NOT MEASURED`, com a justificativa.
 - Zero nunca representa uma métrica desconhecida. Valores nunca são estimados ou inventados.
 
-## 7. Integração contínua
+## 7. Infraestrutura e testes de integração
+
+O desenvolvimento local **não depende de Docker**. PostgreSQL e Redis podem rodar de forma nativa;
+o Docker Compose é uma opção para a CI, para implantação e para quem preferir containers.
+
+### Serviços aceitos
+
+| Serviço    | Opção                          | Papel                                                                |
+| ---------- | ------------------------------ | -------------------------------------------------------------------- |
+| PostgreSQL | PostgreSQL 18 nativo           | **Principal.** Vale para tudo: integração, concorrência, benchmarks. |
+| PostgreSQL | PostgreSQL 18 em container     | Equivalente ao nativo (CI e quem preferir containers).               |
+| PostgreSQL | Prisma Postgres Local (PGlite) | Alternativa **opcional**, só para desenvolvimento e testes isolados. |
+| Redis      | Redis 8 em container           | Referência (CI).                                                     |
+| Redis      | Memurai (nativo no Windows)    | Desenvolvimento e testes locais.                                     |
+| Redis      | Redis via WSL                  | Desenvolvimento e testes locais.                                     |
+
+Versões de referência: PostgreSQL 18 e Redis 8 (as de `compose.yaml`). Mínimo aceito localmente
+para Redis: API 7, com `maxmemory-policy noeviction`. As conexões são sempre configuradas por
+`DATABASE_URL` e `REDIS_URL`.
+
+### Regras
+
+| Gate                                                                             | Meta     | Como verificar                         |
+| -------------------------------------------------------------------------------- | -------- | -------------------------------------- |
+| Conectividade real com PostgreSQL e Redis (escrita e leitura)                    | aprovada | `pnpm infra:check` com código 0        |
+| Testes de integração executados contra SQLite, mock de banco ou Redis em memória | 0        | Revisão de código e de dependências    |
+| Benchmarks de concorrência, persistência ou performance fora de PostgreSQL real  | 0        | Ambiente registrado junto ao resultado |
+
+- Testes de integração usam PostgreSQL real e Redis real (ou servidor compatível com a API do
+  Redis, como o Memurai). SQLite, mocks de banco e implementações de Redis em memória **não** são
+  substitutos aceitos.
+- O Prisma Postgres Local é PGlite (PostgreSQL 17.5 em WebAssembly, sessão única compartilhada).
+  Pode ser usado para desenvolver e para testes isolados. **Nunca** conta como evidência para
+  testes de concorrência, de persistência ou de performance, nem para o que dependa de recursos do
+  PostgreSQL 18.
+- `pnpm infra:check` reporta o PGlite como `OK COM RESTRIÇÕES`. Esse resultado comprova
+  conectividade, mas não satisfaz gates que exigem o banco de referência.
+- Benchmarks do item 4 (Backend) exigem PostgreSQL real na versão principal de referência, com o
+  ambiente documentado (versão, máquina, configuração).
+- Um serviço que não pôde ser validado é registrado como bloqueio. Não se declara infraestrutura
+  aprovada com base em um serviço diferente do exigido.
+
+## 8. Integração contínua
 
 - A pipeline (`.github/workflows/ci.yml`) reproduz os gates de engenharia e valida a
-  infraestrutura Docker.
+  infraestrutura de referência (PostgreSQL 18 e Redis 8 reais) com o mesmo `pnpm infra:check`.
 - "Workflow configurado" e "CI aprovada" são estados diferentes: só se afirma o segundo depois de
   uma execução remota bem-sucedida, com o link da execução.
 
-## 8. Alteração das metas
+## 9. Alteração das metas
 
 As metas deste documento só mudam mediante evidência técnica e aprovação explícita do responsável
 pelo produto, com registro da mudança (valor anterior, valor novo, motivo, data). Nunca em silêncio.
 
-## 9. Gates específicos já comprometidos
+## 10. Gates específicos já comprometidos
 
 Os gates de SSRF, isolamento de navegador, egress, sessão, multi-tenancy e CSP estão em
 [docs/architecture/SECURITY.md](../architecture/SECURITY.md) e são obrigatórios nas etapas ali

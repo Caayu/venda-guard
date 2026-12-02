@@ -16,7 +16,7 @@ o que está comprometido para etapas futuras. Não há alegação de proteção 
 | Liveness sem detalhes internos | `/api/health/live`               | Testes unitário e E2E                                       |
 | Sem header `X-Powered-By`      | `poweredByHeader: false`         | `tests/e2e/server.spec.ts`                                  |
 | `.env` fora do Git             | `.gitignore`                     | Revisão do índice do Git antes de cada commit               |
-| Portas locais só em loopback   | `compose.yaml` (`127.0.0.1:`)    | Job `infra` da CI (não executado localmente — ver status)   |
+| Portas locais só em loopback   | `compose.yaml` (`127.0.0.1:`)    | Job `infra` da CI (não executado — ver status)              |
 | Supply chain                   | `pnpm-workspace.yaml`, lockfile  | `minimumReleaseAge` de 3 dias, versões exatas, `pnpm audit` |
 | CI com permissão mínima        | `.github/workflows/ci.yml`       | `permissions: contents: read`; actions fixadas por SHA      |
 
@@ -80,8 +80,14 @@ da Etapa 07.
 
 - Sem autenticação, autorização, rate limiting ou proteção contra CSRF — não há o que proteger ainda.
 - Sem readiness: o orquestrador não tem como saber se banco e Redis estão acessíveis.
-- A infraestrutura Docker **não foi validada localmente** (Docker indisponível na máquina de
-  desenvolvimento). Ver `IMPLEMENTATION_STATUS.md`.
+- PostgreSQL nativo e Redis **não foram validados localmente** (não instalados na máquina de
+  desenvolvimento). Apenas o Prisma Postgres Local teve a conectividade comprovada. Ver
+  `IMPLEMENTATION_STATUS.md`.
+- O Prisma Postgres Local (`pnpm db:local`) abre um servidor HTTP auxiliar na porta 51213 em
+  todas as interfaces, sem HTTPS e com credenciais fixas (`postgres`/`postgres`). É ferramenta
+  de desenvolvimento: usar somente em redes confiáveis e nunca expor.
+- Memurai e Redis via WSL, na instalação padrão, não exigem senha; a proteção é escutar somente
+  em loopback. Não alterar o `bind` desses serviços.
 - `pnpm audit` cobre apenas vulnerabilidades conhecidas e publicadas.
 
 ## Gates obrigatórios para etapas futuras

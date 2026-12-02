@@ -1,4 +1,7 @@
-# Infraestrutura de DESENVOLVIMENTO LOCAL. Não usar em produção.
+# PostgreSQL e Redis em containers — OPCIONAL.
+# O desenvolvimento local não depende de Docker (ver README: execução nativa).
+# Este arquivo serve à CI, a quem preferir containers e como referência das
+# versões oficiais do projeto. Não usar em produção.
 # As credenciais vêm do `.env` da raiz (ver `.env.example`) e são descartáveis.
 # As portas são publicadas somente em 127.0.0.1 — nunca na rede local.
 

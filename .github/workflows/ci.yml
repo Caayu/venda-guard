@@ -77,13 +77,26 @@ jobs:
           if-no-files-found: ignore
 
   infra:
-    name: Infraestrutura local (Docker Compose)
+    name: Infraestrutura de referência (PostgreSQL 18 e Redis 8 reais)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      # O container Redis exige senha (ver compose.yaml).
+      REDIS_URL: redis://:vendaguard_dev_only@127.0.0.1:6379
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Instalação reproduzível
+        run: pnpm install --frozen-lockfile
 
       - name: Ambiente local de exemplo
         run: cp .env.example .env
@@ -94,11 +107,11 @@ jobs:
       - name: Inicialização (aguarda os health checks)
         run: docker compose up --detach --wait --wait-timeout 120
 
-      - name: Conectividade PostgreSQL
-        run: docker compose exec -T postgres psql --username vendaguard --dbname vendaguard --command 'SELECT 1'
-
-      - name: Conectividade Redis
-        run: docker compose exec -T redis redis-cli ping
+      # Conexão real a partir do host, pelas mesmas variáveis das aplicações:
+      # escrita, leitura, versões e maxmemory-policy. As variáveis do job têm
+      # precedência sobre o `.env`.
+      - name: Conectividade real (pnpm infra:check)
+        run: pnpm infra:check
 
       - name: Portas publicadas somente em loopback
         run: |
