@@ -191,5 +191,4 @@ compose.yaml       PostgreSQL e Redis em containers (opcional; usado pela CI)
 - Não há endpoint de readiness — apenas liveness (`/api/health/live`).
 - A CSP permite `'unsafe-inline'` em scripts (ver [SECURITY.md](docs/architecture/SECURITY.md)).
 - Testes E2E somente em Chromium.
-- A pipeline de CI está configurada, mas ainda não foi executada remotamente.
 - Não há deploy nem ambiente de produção.

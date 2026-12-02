@@ -266,31 +266,50 @@
     "consoleIssues": []
   },
   "continuousIntegration": {
-    "note": "Execução remota do GitHub Actions sobre o commit c825eb1 (Ubuntu 24.04).",
-    "runUrl": "https://github.com/Caayu/venda-guard/actions/runs/46777251456",
-    "jobs": {
-      "quality": "success",
-      "infra": "failure — container Redis \"unhealthy\" (health check usava `grep --quiet`, inexistente no BusyBox); PostgreSQL ficou saudável"
-    },
-    "linuxTests": {
-      "unitAndIntegration": {
-        "total": 64,
-        "passed": 64,
-        "failed": 0,
-        "skipped": 0
+    "note": "Execuções remotas do GitHub Actions em Ubuntu 24.04.",
+    "latest": {
+      "commit": "846019d",
+      "runUrl": "https://github.com/Caayu/venda-guard/actions/runs/46783793526",
+      "conclusion": "success",
+      "jobs": {
+        "quality": "success",
+        "infra": "success"
       },
-      "e2e": {
-        "total": 24,
-        "passed": 24,
-        "failed": 0
+      "tests": {
+        "unitAndIntegration": {
+          "total": 64,
+          "passed": 64,
+          "failed": 0,
+          "skipped": 0
+        },
+        "e2e": {
+          "total": 24,
+          "passed": 24,
+          "failed": 0
+        }
+      },
+      "sigtermTestOnLinux": "executado e aprovado (0 testes ignorados)",
+      "referenceInfrastructure": {
+        "postgres": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) — OK: escrita, leitura e limpeza",
+        "redis": "Redis 8.10.3 — OK: escrita, leitura, limpeza, noeviction e 12 de 12 operações de fila",
+        "loopbackOnlyPorts": true
+      },
+      "dependencyAudit": "No known vulnerabilities found"
+    },
+    "previous": {
+      "commit": "c825eb1",
+      "runUrl": "https://github.com/Caayu/venda-guard/actions/runs/46777251456",
+      "conclusion": "failure",
+      "jobs": {
+        "quality": "success",
+        "infra": "failure — health check do Redis usava `grep --quiet`, inexistente no BusyBox"
+      },
+      "linuxCoverage": {
+        "linesPct": 98.79,
+        "statementsPct": 97.75,
+        "functionsPct": 96.55,
+        "branchesPct": 96.96
       }
-    },
-    "linuxCoverage": {
-      "linesPct": 98.79,
-      "statementsPct": 97.75,
-      "functionsPct": 96.55,
-      "branchesPct": 96.96
-    },
-    "sigtermTestOnLinux": "executado e aprovado (0 testes ignorados)"
+    }
   }
 }

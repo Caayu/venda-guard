@@ -16,7 +16,7 @@ o que está comprometido para etapas futuras. Não há alegação de proteção 
 | Liveness sem detalhes internos | `/api/health/live`               | Testes unitário e E2E                                       |
 | Sem header `X-Powered-By`      | `poweredByHeader: false`         | `tests/e2e/server.spec.ts`                                  |
 | `.env` fora do Git             | `.gitignore`                     | Revisão do índice do Git antes de cada commit               |
-| Portas locais só em loopback   | `compose.yaml` (`127.0.0.1:`)    | Job `infra` da CI (não executado — ver status)              |
+| Portas locais só em loopback   | `compose.yaml` (`127.0.0.1:`)    | Job `infra` da CI                                           |
 | Supply chain                   | `pnpm-workspace.yaml`, lockfile  | `minimumReleaseAge` de 3 dias, versões exatas, `pnpm audit` |
 | CI com permissão mínima        | `.github/workflows/ci.yml`       | `permissions: contents: read`; actions fixadas por SHA      |
 
